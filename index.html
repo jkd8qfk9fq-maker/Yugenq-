@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>YUGENQ｜日本企業百科事典｜知っているから、日本が強くなる</title>
-  <meta name="description" content="YUGENQは「知っているから、日本が強くなる」を理念に、日本の上場企業をビジネス・財務・沿革から一次資料にもとづいて解説する「日本企業百科事典」と、実際の決算で企業を見る力を鍛える学習サービス「分析訓練環境」を企画・開発・運営しています。">
+  <meta name="description" content="YUGENQは「知っているから、日本が強くなる」を理念に、日本の上場企業をビジネス・財務・沿革から一次資料にもとづいて解説する「日本企業百科事典」と、実際の決算で企業を見る力を鍛える学習サービス「分析訓練環境」と、日本企業百科事典の公式診断「企業タイプ診断」を企画・開発・運営しています。">
   <link rel="canonical" href="https://yugenq.kigyo-hyakka.com/">
 
   <!-- OGP / SNSでシェアされたときの表示 -->
@@ -13,14 +13,14 @@
   <meta property="og:site_name" content="YUGENQ">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:title" content="YUGENQ｜日本企業百科事典｜知っているから、日本が強くなる">
-  <meta property="og:description" content="YUGENQは「知っているから、日本が強くなる」を理念に、日本の上場企業をビジネス・財務・沿革から一次資料にもとづいて解説する「日本企業百科事典」と、実際の決算で企業を見る力を鍛える学習サービス「分析訓練環境」を企画・開発・運営しています。">
+  <meta property="og:description" content="YUGENQは「知っているから、日本が強くなる」を理念に、日本の上場企業をビジネス・財務・沿革から一次資料にもとづいて解説する「日本企業百科事典」と、実際の決算で企業を見る力を鍛える学習サービス「分析訓練環境」と、日本企業百科事典の公式診断「企業タイプ診断」を企画・開発・運営しています。">
   <meta property="og:image" content="https://images.unsplash.com/photo-1578637387939-43c525550085?fm=jpg&amp;fit=crop&amp;w=1200&amp;h=630&amp;q=80">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="夕日に照らされる富士山">
   <meta name="twitter:card" content="summary_large_image">
 
-  <!-- 構造化データ（検索エンジン向けの組織・パンくず情報） -->
+  <!-- 構造化データ（運営者YUGENQ・日本企業百科事典・公式診断を同一エンティティとして明示） -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -30,12 +30,18 @@
         "@id": "https://yugenq.kigyo-hyakka.com/#organization",
         "name": "YUGENQ",
         "url": "https://yugenq.kigyo-hyakka.com/",
-        "description": "「知っているから、日本が強くなる」を理念に、日本企業百科事典を企画・開発・運営する会社。",
+        "description": "「知っているから、日本が強くなる」を理念に、日本企業百科事典とその公式診断「企業タイプ診断」を企画・開発・運営する会社。",
         "foundingDate": "2026-10",
-        "founder": { "@type": "Person", "name": "Leo SUGIMOTO" },
+        "founder": {
+          "@type": "Person",
+          "name": "Leo SUGIMOTO"
+        },
         "sameAs": [
-          "https://x.com/YUGENQjp",
+          "https://kigyo-hyakka.com/",
+          "https://shindan.kigyo-hyakka.com/",
+          "https://yugenq.kigyo-hyakka.com/",
           "https://www.instagram.com/nihonkigyohyakka/",
+          "https://x.com/YUGENQjp",
           "https://www.youtube.com/@%E6%97%A5%E6%9C%AC%E4%BC%81%E6%A5%AD%E7%99%BE%E7%A7%91%E4%BA%8B%E5%85%B8"
         ],
         "contactPoint": {
@@ -51,9 +57,40 @@
         "name": "YUGENQ",
         "url": "https://yugenq.kigyo-hyakka.com/",
         "inLanguage": "ja",
+        "description": "YUGENQは「知っているから、日本が強くなる」を理念に、日本の上場企業をビジネス・財務・沿革から一次資料にもとづいて解説する「日本企業百科事典」と、その公式診断「企業タイプ診断」を企画・開発・運営しています。",
         "publisher": {
           "@id": "https://yugenq.kigyo-hyakka.com/#organization"
-        }
+        },
+        "hasPart": [
+          {
+            "@type": "WebSite",
+            "@id": "https://kigyo-hyakka.com/#website",
+            "name": "日本企業百科事典",
+            "url": "https://kigyo-hyakka.com/",
+            "inLanguage": "ja",
+            "publisher": {
+              "@id": "https://yugenq.kigyo-hyakka.com/#organization"
+            }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://shindan.kigyo-hyakka.com/#diagnosis",
+            "name": "日本企業百科事典 企業タイプ診断",
+            "url": "https://shindan.kigyo-hyakka.com/",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web",
+            "inLanguage": "ja",
+            "description": "日本企業百科事典の公式診断。質問に答えると、4つの軸で16のタイプからあなたのタイプが分かり、同じ軸で分析した60の産業と企業から、相性のよいものが見つかります。",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "JPY"
+            },
+            "publisher": {
+              "@id": "https://yugenq.kigyo-hyakka.com/#organization"
+            }
+          }
+        ]
       }
     ]
   }
@@ -180,11 +217,11 @@
             <li class="row-list__item">
               <div class="row-list__head">
                 <p class="row-list__label">新サービス</p>
-                <h3 class="row-list__title">企業タイプ診断</h3>
+                <h3 class="row-list__title">日本企業百科事典 企業タイプ診断</h3>
                 <p class="row-list__en" aria-hidden="true">Company Type</p>
               </div>
-              <p class="row-list__desc">質問に答えると、4つの軸で16のタイプからあなたのタイプが分かり、同じ軸で分析した60の産業と企業から、相性のよいものが見つかる診断サービスです。</p>
-              <a class="text-link" href="https://shindan.kigyo-hyakka.com/" target="_blank" rel="noopener">企業タイプ診断をはじめる<svg class="ext-icon" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M4 1.5h6.5V8M10.5 1.5 1.5 10.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="visually-hidden">（新しいタブで開きます）</span></a>
+              <p class="row-list__desc">日本企業百科事典の公式診断です。質問に答えると、4つの軸で16のタイプからあなたのタイプが分かり、同じ軸で分析した60の産業と企業から、相性のよいものが見つかります。無料でご利用いただけます。</p>
+              <a class="text-link" href="https://shindan.kigyo-hyakka.com/" target="_blank" rel="noopener">日本企業百科事典 企業タイプ診断（無料）<svg class="ext-icon" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M4 1.5h6.5V8M10.5 1.5 1.5 10.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="visually-hidden">（新しいタブで開きます）</span></a>
             </li>
             <li class="row-list__item">
               <div class="row-list__head">

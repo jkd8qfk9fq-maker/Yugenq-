@@ -24,7 +24,7 @@ YQ.config = {
         { key: "encyclopedia", ja: "日本企業百科事典について", href: "encyclopedia.html" },
         { key: "encyclopedia-app", ja: "日本企業百科事典を見る", href: "https://kigyo-hyakka.com/", external: true },
         { key: "learn-app",        ja: "学習サービス（分析訓練環境）", href: "https://kigyo-hyakka.com/learn", external: true },
-        { key: "shindan-app",      ja: "企業タイプ診断をはじめる", href: "https://shindan.kigyo-hyakka.com/", external: true }
+        { key: "shindan-app",      ja: "日本企業百科事典 企業タイプ診断（無料）", href: "https://shindan.kigyo-hyakka.com/", external: true }
       ]
     },
     { key: "social",       label: "Social",       ja: "公式SNS",          href: "social.html" },

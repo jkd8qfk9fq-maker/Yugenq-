@@ -20,11 +20,78 @@
   <meta property="og:image:alt" content="スマートフォンを操作する手">
   <meta name="twitter:card" content="summary_large_image">
 
-  <!-- 構造化データ（検索エンジン向けの組織・パンくず情報） -->
+  <!-- 構造化データ（運営者YUGENQ・日本企業百科事典・公式診断を同一エンティティとして明示） -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://yugenq.kigyo-hyakka.com/#organization",
+        "name": "YUGENQ",
+        "url": "https://yugenq.kigyo-hyakka.com/",
+        "description": "「知っているから、日本が強くなる」を理念に、日本企業百科事典とその公式診断「企業タイプ診断」を企画・開発・運営する会社。",
+        "foundingDate": "2026-10",
+        "founder": {
+          "@type": "Person",
+          "name": "Leo SUGIMOTO"
+        },
+        "sameAs": [
+          "https://kigyo-hyakka.com/",
+          "https://shindan.kigyo-hyakka.com/",
+          "https://yugenq.kigyo-hyakka.com/",
+          "https://www.instagram.com/nihonkigyohyakka/",
+          "https://x.com/YUGENQjp",
+          "https://www.youtube.com/@%E6%97%A5%E6%9C%AC%E4%BC%81%E6%A5%AD%E7%99%BE%E7%A7%91%E4%BA%8B%E5%85%B8"
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "url": "https://yugenq.kigyo-hyakka.com/contact.html",
+          "availableLanguage": "Japanese"
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://yugenq.kigyo-hyakka.com/#website",
+        "name": "YUGENQ",
+        "url": "https://yugenq.kigyo-hyakka.com/",
+        "inLanguage": "ja",
+        "description": "YUGENQは「知っているから、日本が強くなる」を理念に、日本の上場企業をビジネス・財務・沿革から一次資料にもとづいて解説する「日本企業百科事典」と、その公式診断「企業タイプ診断」を企画・開発・運営しています。",
+        "publisher": {
+          "@id": "https://yugenq.kigyo-hyakka.com/#organization"
+        },
+        "hasPart": [
+          {
+            "@type": "WebSite",
+            "@id": "https://kigyo-hyakka.com/#website",
+            "name": "日本企業百科事典",
+            "url": "https://kigyo-hyakka.com/",
+            "inLanguage": "ja",
+            "publisher": {
+              "@id": "https://yugenq.kigyo-hyakka.com/#organization"
+            }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://shindan.kigyo-hyakka.com/#diagnosis",
+            "name": "日本企業百科事典 企業タイプ診断",
+            "url": "https://shindan.kigyo-hyakka.com/",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web",
+            "inLanguage": "ja",
+            "description": "日本企業百科事典の公式診断。質問に答えると、4つの軸で16のタイプからあなたのタイプが分かり、同じ軸で分析した60の産業と企業から、相性のよいものが見つかります。",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "JPY"
+            },
+            "publisher": {
+              "@id": "https://yugenq.kigyo-hyakka.com/#organization"
+            }
+          }
+        ]
+      },
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
