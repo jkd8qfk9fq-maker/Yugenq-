@@ -494,3 +494,60 @@
   background: #fff; border: 1.5px solid var(--yq-brown); border-radius: 20px;
   box-shadow: 8px 8px 0 var(--yq-yellow); padding: 24px 20px; color: var(--yq-brown);
 }
+
+/* ==========================================================================
+   2026-12-22 実機点検の改善（Sugimoto報告）
+   人物は見出し・本文に重ねない／画面端・セクション境界で切らない。
+   人物は各セクション下部の予約帯に全身を収める（負のbottom配置を廃止）。
+   ティッカーは装飾のため、切れない静的表示にし全文が見える形にする。
+   ========================================================================== */
+/* 円形バッジ: 文字を円の中心に均等配置、語中改行させない */
+.yq26 .badge, .yq26 .badge2 { transform: rotate(6deg); padding: 6px; box-sizing: border-box; }
+.yq26 .badge span, .yq26 .badge2 span { white-space: nowrap; line-height: 1.45; }
+.yq26 .yq-hero .badge { width: 80px; height: 80px; right: 20px; }
+.yq26 .msg .badge2 { width: 92px; height: 92px; right: 20px; top: 128px; font-size: 11px; }
+.yq26 .msg p { max-width: calc(100% - 108px); }
+@media (min-width: 900px) { .yq26 .msg p { max-width: 42em; } }
+/* ティッカー: ラベル＋全文が収まる静的表示（見切れ・タップ誤認なし） */
+.yq26 .ticker, .yq26 .feat-ticker {
+  display: flex; align-items: center; gap: 14px;
+  white-space: nowrap; overflow: visible; pointer-events: none;
+  font-size: 13px; letter-spacing: .06em;
+}
+.yq26 .ticker { padding: 7px 16px 7px 0; }
+.yq26 .ticker .tlabel { position: static; transform: none; flex: none; }
+.yq26 .feat-ticker { padding: 6px 16px 6px 6px; }
+.yq26 .feat-ticker .flabel { position: static; transform: none; flex: none; }
+/* カード内人物: 図版の中に全身を収める */
+.yq26 .card .person { top: 4px; right: 20px; height: 104px; }
+.yq26 .card .mini { top: 8px; left: 14px; height: 64px; }
+/* トップ各セクションの人物 */
+.yq26 .yq-hero .char-girl { left: 18px; bottom: 0; height: 96px; }
+.yq26 .questions h2 { padding-right: 76px; }
+.yq26 .questions .char-grandma { right: 20px; top: 22px; height: 96px; }
+.yq26 .q { padding-right: 56px; }
+.yq26 .q .mini { right: 8px; bottom: 6px; height: 64px; }
+.yq26 .philo { padding-bottom: 150px; }
+.yq26 .philo .person { right: 20px; bottom: 10px; height: 128px; }
+.yq26 .philo .vert { right: 20px; }
+.yq26 .features { padding-top: 96px; padding-bottom: 128px; }
+.yq26 .features .char-water { right: 20px; top: 8px; height: 80px; }
+.yq26 .features .char-cycle { left: 20px; bottom: 10px; height: 88px; }
+.yq26 .features .all { margin-left: 76px; justify-content: flex-start; }
+.yq26 .msg { padding-bottom: 104px; }
+/* 下層ヒーロー: 人物は下部予約帯、バッジは左下で見出しと重ねない */
+.yq26 .phero { padding-bottom: 150px !important; }
+.yq26 .phero .person { right: 20px; bottom: 10px; height: 128px; }
+.yq26 .phero .person2 { right: 118px; bottom: 10px; height: 100px; }
+.yq26 .phero .badge { left: 20px; right: auto; top: auto; bottom: 18px; width: 76px; height: 76px; }
+/* 下層セクションの人物: 予約帯に全身、次セクション見出しに重ねない */
+.yq26 .sec:has(> .person-b), .yq26 .sec:has(> .person-bl) { padding-bottom: 150px !important; }
+.yq26 .sec .person-b { right: 20px; bottom: 10px; height: 128px; }
+.yq26 .sec .person-bl { left: 20px; bottom: 10px; height: 112px; }
+.yq26 .vert { right: 20px; }
+/* フッター人物列: 6人を均等配置、端で切らない */
+.yq26 .end-people {
+  height: 92px; margin: -80px auto -12px; padding-inline: 26px;
+  justify-content: space-between;
+}
+.yq26 .end-people img { height: 92px; margin-right: 0; flex: none; }
