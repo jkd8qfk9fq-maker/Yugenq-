@@ -189,3 +189,64 @@
   gap: var(--space-6);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
 }
+
+/* ==========================================================================
+   2026-12-22 リニューアル layout
+   セクションは上端角丸28px＋-28px重ね、人物が境界に立つ。390pxプレビューv6準拠、
+   デスクトップは最大1120pxの本文幅に広げる。
+   ========================================================================== */
+body { background: var(--yq-ivory); overflow-x: clip; }
+.yq26 {
+  padding-top: var(--header-h);
+  background: var(--yq-ivory);
+  color: var(--yq-brown);
+  line-height: 1.7;
+  overflow-x: clip;
+}
+.yq26 h1, .yq26 h2, .yq26 h3 {
+  color: inherit;
+  font-family: var(--ff-sans);
+  font-weight: 900;
+  letter-spacing: 0;
+  text-wrap: initial;
+}
+.yq26 .mincho { font-family: var(--ff-serif); }
+.yq26 p, .yq26 li { text-wrap: pretty; }
+@supports (word-break: auto-phrase) {
+  .yq26 p, .yq26 li, .yq26 td { word-break: auto-phrase; }
+}
+.yq26 .nw { white-space: nowrap; }
+.yq26 .nb { display: inline-block; }
+.yq26 section { padding-inline: var(--yq-pad); }
+.yq26 .sec, .yq26 .biz, .yq26 .features, .yq26 .msg {
+  position: relative;
+  border-radius: 28px 28px 0 0;
+  margin-top: -28px;
+}
+.yq26 .sec { padding-top: 40px; padding-bottom: 48px; }
+.yq26 .sec.ivory { background: var(--yq-ivory); }
+.yq26 .sec.beige { background: var(--yq-beige); }
+.yq26 .sec.white { background: #fff; }
+.yq26 .sec.brown { background: var(--yq-brown); color: var(--yq-ivory); }
+.yq26 .sec.mint { background: var(--yq-mint); }
+.yq26 .sec.yellow { background: var(--yq-yellow); }
+.yq26 .sec h2.big { font-size: clamp(30px, 4.5vw, 44px); font-weight: 600; line-height: 1.42; margin: 14px 0 8px; }
+.yq26 .sec p.body { font-size: 14px; font-weight: 600; margin-top: 10px; line-height: 1.85; max-width: 46em; }
+.yq26 .sec .person-b { position: absolute; right: clamp(16px, 4vw, 72px); bottom: -50px; height: 142px; z-index: 3; width: auto; }
+.yq26 .sec .person-bl { position: absolute; left: clamp(14px, 4vw, 72px); bottom: -44px; height: 122px; z-index: 3; width: auto; }
+.yq26 .vert {
+  position: absolute; right: clamp(14px, 3vw, 48px); top: 110px;
+  writing-mode: vertical-rl; font-size: 12px; font-weight: 900;
+  letter-spacing: .32em; color: var(--yq-orange);
+}
+.yq26 .end-people {
+  position: relative; z-index: 3; height: 104px;
+  margin: -86px auto -18px; max-width: 1120px; padding-inline: 18px;
+  display: flex; align-items: flex-end; pointer-events: none;
+}
+.yq26 .end-people img { height: 104px; width: auto; margin-right: 2px; }
+@media (min-width: 900px) {
+  .yq26 .sec:has(> .card) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+  .yq26 .sec:has(> .card) > :not(.card) { grid-column: 1 / -1; }
+  .yq26 .sec:has(> .card:only-of-type) > .card { grid-column: 1 / -1; max-width: 860px; }
+}

@@ -112,13 +112,12 @@
     ]
   }
   </script>
-  <meta name="theme-color" content="#0e1724">
+  <meta name="theme-color" content="#E37D25">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script>document.documentElement.classList.add("js");</script>
-  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
@@ -139,122 +138,48 @@
     <div class="container"><a class="site-logo" href="index.html">YUGENQ</a></div>
   </yq-header>
 
-  <main id="main">
-    <section class="page-hero theme-ivory" aria-labelledby="page-title">
-      <div class="slashes slashes--side" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-      <div class="container">
-        <nav class="breadcrumb" aria-label="パンくずリスト">
-          <ol><li><a href="index.html">ホーム</a></li><li aria-current="page">企業情報</li></ol>
-        </nav>
-        <div class="page-hero__inner">
-          <p class="page-hero__en" aria-hidden="true">About</p>
-          <div>
-            <h1 class="page-hero__title" id="page-title">企業情報</h1>
-            <ul class="anchor-index page-hero__nav" aria-label="このページの内容">
-              <li><a href="#vision">ビジョン</a></li>
-              <li><a href="#policy">運営方針</a></li>
-              <li><a href="#company">会社概要</a></li>
-            </ul>
-          </div>
-        </div>
-        <div class="media media--wide page-visual" data-parallax="-60">
-          <img src="https://images.unsplash.com/photo-1492571350019-22de08371fd3?auto=format&amp;fit=crop&amp;w=1400&amp;q=75" srcset="https://images.unsplash.com/photo-1492571350019-22de08371fd3?auto=format&amp;fit=crop&amp;w=800&amp;q=75 800w, https://images.unsplash.com/photo-1492571350019-22de08371fd3?auto=format&amp;fit=crop&amp;w=1400&amp;q=75 1400w, https://images.unsplash.com/photo-1492571350019-22de08371fd3?auto=format&amp;fit=crop&amp;w=2000&amp;q=75 2000w" sizes="(min-width: 1216px) 1120px, 92vw" alt="芦ノ湖に立つ鳥居" width="1600" height="1000" decoding="async">
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== ビジョン ===== -->
-    <section class="section theme-ink edge-top edge-from-ivory edge-bottom edge-to-ivory" id="vision" aria-labelledby="vision-title">
-      <div class="slashes " aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-      <div class="container section-grid">
-        <header class="section-head">
-          <p class="section-head__en" aria-hidden="true">Vision</p>
-          <h2 class="section-head__title" id="vision-title">ビジョン</h2>
-        </header>
-        <div class="section-body">
-          <p class="statement">企業を正しく知ることが、<br>あたりまえの社会へ。</p>
-          <div class="body-text">
-            <p>企業についての確かな情報は、これまで一部の専門家や大きな組織だけが手にできるものでした。私たちは、その情報を整え、誰もが同じ水準で参照できるようにすることを目指しています。</p>
-            <p>投資家が、取引先が、働く人が、それぞれの立場で企業を理解し、納得して選べる。そうした判断の積み重ねが、健全な市場をつくると考えています。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== 運営方針 ===== -->
-    <section class="section theme-ivory" id="policy" aria-labelledby="policy-title">
-      <div class="container section-grid">
-        <header class="section-head">
-          <p class="section-head__en" aria-hidden="true">Policy</p>
-          <h2 class="section-head__title" id="policy-title">運営方針</h2>
-        </header>
-        <div class="section-body">
-          <dl class="value-list value-list--2">
-            <div class="value-list__item">
-              <dt class="value-list__term">編集の独立</dt>
-              <dd class="value-list__desc">広告や取引の関係が、記事や事典の記述に影響を与えることはありません。編集部は営業部門から独立して判断します。</dd>
-            </div>
-            <div class="value-list__item">
-              <dt class="value-list__term">利益相反の開示</dt>
-              <dd class="value-list__desc">取り上げる企業と当社との間に取引などの関係がある場合は、その旨を記事中に明記します。</dd>
-            </div>
-            <div class="value-list__item">
-              <dt class="value-list__term">訂正の公開</dt>
-              <dd class="value-list__desc">誤りが判明した場合は速やかに訂正し、訂正日と内容を該当ページに記録します。</dd>
-            </div>
-            <div class="value-list__item">
-              <dt class="value-list__term">情報の適切な管理</dt>
-              <dd class="value-list__desc">お預かりした情報は、関連する法令と当社の規程に従って管理し、目的の範囲外では利用しません。</dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== 会社概要 ===== -->
-    <section class="section theme-white" id="company" aria-labelledby="company-title">
-      <div class="container section-grid">
-        <header class="section-head">
-          <p class="section-head__en" aria-hidden="true">Company</p>
-          <h2 class="section-head__title" id="company-title">会社概要</h2>
-        </header>
-        <div class="section-body">
-          <dl class="info-table">
-            <div class="info-table__row"><dt>社名</dt><dd>YUGENQ</dd></div>
-            <div class="info-table__row"><dt>設立</dt><dd>2026年10月</dd></div>
-            <div class="info-table__row"><dt>代表者</dt><dd>Leo SUGIMOTO</dd></div>
-            <div class="info-table__row"><dt>企業理念</dt><dd>知っているから、日本が強くなる</dd></div>
-            <div class="info-table__row">
-              <dt>事業内容</dt>
-              <dd>
-                <ul class="dash-list">
-                  <li>日本企業百科事典の企画・開発・運営</li>
-                  <li>デジタルサービスの企画・開発</li>
-                </ul>
-              </dd>
-            </div>
-            <div class="info-table__row">
-              <dt>主要サービス</dt>
-              <dd>
-                <a href="https://kigyo-hyakka.com/" target="_blank" rel="noopener">日本企業百科事典<svg class="ext-icon" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M4 1.5h6.5V8M10.5 1.5 1.5 10.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="visually-hidden">（新しいタブで開きます）</span></a>
-              </dd>
-            </div>
-            <div class="info-table__row"><dt>お問い合わせ</dt><dd><a href="contact.html">お問い合わせフォーム</a></dd></div>
-          </dl>
-        </div>
-      </div>
-    </section>
-
-    <section class="cta-band theme-charcoal" aria-labelledby="cta-title">
-      <div class="slashes slashes--side" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-      <div class="container cta-band__inner">
-        <div>
-          <h2 class="cta-band__title" id="cta-title">YUGENQへのお問い合わせ</h2>
-          <p class="cta-band__text">サービスやご利用についてのご質問、ご意見・ご要望をお寄せください。</p>
-        </div>
-        <a class="button" href="contact.html">お問い合わせ</a>
-      </div>
-    </section>
+  <main id="main" class="yq26">
+<section class="phero orange">
+ <span class="crumb"><a href="index.html">ホーム</a> ＞ 企業情報</span>
+ <h1 class="mincho">企業を正しく<br>知ることが、<br><span class="hl">あたりまえ</span>の<br>社会へ。</h1>
+ <p class="lead">企業についての確かな情報を整え、誰もが同じ水準で参照できるようにします。</p>
+ <div class="badge"><span>ABOUT</span><span>企業情報</span><span>→</span></div>
+ <img class="person2" src="assets/images/char-student.svg" alt=""><img class="person" src="assets/images/char-walk.svg" alt="">
+</section>
+<section class="sec ivory" id="vision">
+ <div class="sec-head"><span class="en">VISION</span><span class="dash-pill">ビジョン</span><span class="slash">///</span></div>
+ <h2 class="big mincho">投資家が、取引先が、<br>働く人が、<br>納得して選べる。</h2>
+ <p class="body">企業についての確かな情報は、これまで一部の専門家や大きな組織だけが手にできるものでした。私たちは、その情報を整え、誰もが同じ水準で参照できるようにすることを目指しています。</p>
+ <p class="body">投資家が、取引先が、働く人が、それぞれの立場で企業を理解し、納得して選べる。そうした判断の積み重ねが、健全な市場をつくると考えています。</p>
+ <img class="person-b" src="assets/images/char-lookup.svg" alt="">
+</section>
+<section class="sec brown" id="policy" style="padding-bottom:96px">
+ <div class="sec-head"><span class="en">POLICY</span><span class="dash-pill">運営方針</span><span class="slash">///</span></div>
+ <p class="vert" style="color:#EFFB41">判断は、読者がする。</p>
+ <ul class="rules">
+  <li><i>01</i><div><b>編集の独立</b><span>広告や取引の関係が、記事や事典の記述に影響を与えることはありません。編集部は営業部門から独立して判断します。</span></div></li>
+  <li><i>02</i><div><b>利益相反の開示</b><span>取り上げる企業と当社との間に取引などの関係がある場合は、その旨を記事中に明記します。</span></div></li>
+  <li><i>03</i><div><b>訂正の公開</b><span>誤りが判明した場合は速やかに訂正し、訂正日と内容を該当ページに記録します。</span></div></li>
+  <li><i>04</i><div><b>情報の適切な管理</b><span>お預かりした情報は、関連する法令と当社の規程に従って管理し、目的の範囲外では利用しません。</span></div></li>
+ </ul>
+ <img class="person-bl" src="assets/images/char-think.svg" alt="">
+</section>
+<section class="sec beige" id="company" style="padding-bottom:110px">
+ <div class="sec-head"><span class="en">COMPANY</span><span class="dash-pill">会社概要</span><span class="slash">///</span></div>
+ <table class="spec">
+  <tr><th>社名</th><td>YUGENQ</td></tr>
+  <tr><th>設立</th><td>2026年10月</td></tr>
+  <tr><th>代表者</th><td>Leo SUGIMOTO</td></tr>
+  <tr><th>企業理念</th><td>知っているから、日本が強くなる</td></tr>
+  <tr><th>事業内容</th><td><span class=nw>日本企業百科事典</span>の企画・開発・運営<br>デジタルサービスの企画・開発</td></tr>
+  <tr><th>主要サービス</th><td><span class=nw>日本企業百科事典</span></td></tr>
+  <tr><th>お問い合わせ</th><td><a href="contact.html">お問い合わせフォーム</a></td></tr>
+ </table>
+ <p class="body" style="margin-top:26px">サービスやご利用についてのご質問、ご意見・ご要望をお寄せください。</p>
+ <p style="margin-top:14px"><a class="cta" href="contact.html">お問い合わせ <small>→</small></a></p>
+ <img class="person-b" src="assets/images/char-shop.svg" alt="">
+</section>
+<div class="end-people" aria-hidden="true"><img src="assets/images/char-shop.svg" alt=""><img src="assets/images/char-read.svg" alt=""><img src="assets/images/char-point.svg" alt=""><img src="assets/images/char-worker.svg" alt=""><img src="assets/images/char-grandma.svg" alt=""></div>
   </main>
 
   <yq-footer>

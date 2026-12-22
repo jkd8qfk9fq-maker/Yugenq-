@@ -131,3 +131,16 @@
   --surface: var(--c-white);
   --card: var(--c-ivory);
 }
+
+/* ---- 2026-12-22 リニューアル palette（niwacan×山口鋼業の翻訳） ---- */
+:root {
+  --yq-orange: #e37d25;
+  --yq-orange-hero: #e37f27; /* 街並みイラスト上端の実測色 */
+  --yq-ivory: #f7ebdc;
+  --yq-beige: #efe0cb;
+  --yq-brown: #311f05;
+  --yq-yellow: #effb41;
+  --yq-mint: #01fbc6;
+  --yq-red: #d64524;
+  --yq-pad: max(18px, calc((100% - 1120px) / 2));
+}

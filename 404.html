@@ -81,13 +81,13 @@
     ]
   }
   </script>
-  <meta name="theme-color" content="#0e1724">
+  <meta name="theme-color" content="#E37D25">
   <!-- どの階層のURLでも表示されるため、パスはすべてサイトのルートから書く -->
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <script>document.documentElement.classList.add("js");</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/layout.css">
@@ -107,23 +107,26 @@
     <div class="container"><a class="site-logo" href="/index.html">YUGENQ</a></div>
   </yq-header>
 
-  <main id="main">
-    <section class="page-hero theme-ivory" aria-labelledby="page-title">
-      <div class="slashes slashes--side" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-      <div class="container">
-        <div class="page-hero__inner">
-          <p class="page-hero__en" aria-hidden="true">404</p>
-          <div>
-            <h1 class="page-hero__title" id="page-title">ページが見つかりません</h1>
-            <p class="page-hero__lead">お探しのページは、移動または削除された可能性があります。URLをご確認いただくか、下のリンクからお進みください。</p>
-            <div class="button-group page-hero__nav">
-              <a class="button" href="/index.html">ホームへ戻る</a>
-              <a class="button button--ghost" href="/contact.html">お問い合わせ</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+  <main id="main" class="yq26">
+<section class="phero yellow" style="padding-bottom:90px">
+ <span class="crumb">404</span>
+ <h1 class="mincho">ページが<br><span class="hl">見つかりません。</span></h1>
+ <p class="lead">お探しのページは、移動または削除された可能性があります。URLをご確認いただくか、下のリンクからお進みください。</p>
+ <p style="margin-top:18px"><a class="cta" href="/index.html">ホームへ戻る <small>→</small></a></p>
+ <p style="margin-top:12px"><a class="cta" href="/contact.html" style="background:#fff;color:#311F05;border:2px solid #311F05">お問い合わせ</a></p>
+ <div class="badge"><span>404</span><span>NOT FOUND</span><span>?</span></div>
+ <img class="person2" src="/assets/images/char-cycle.svg" alt=""><img class="person" src="/assets/images/char-lookup.svg" alt="">
+</section>
+<section class="sec beige" style="padding-bottom:110px">
+ <div class="sec-head"><span class="en">GUIDE</span><span class="dash-pill">こちらからどうぞ</span><span class="slash">///</span></div>
+ <div class="chips">
+  <a class="chip" href="/services.html">事業紹介</a><a class="chip" href="https://kigyo-hyakka.com/" target="_blank" rel="noopener"><span class=nw>日本企業百科事典</span></a>
+  <a class="chip" href="https://shindan.kigyo-hyakka.com/" target="_blank" rel="noopener"><span class=nw>企業タイプ診断</span></a><a class="chip" href="/social.html">公式SNS</a>
+  <a class="chip" href="/about.html">企業情報</a><a class="chip" href="/contact.html">お問い合わせ</a>
+ </div>
+ <img class="person-b" src="/assets/images/char-girl.svg" alt="">
+</section>
+<div class="end-people" aria-hidden="true"><img src="/assets/images/char-shop.svg" alt=""><img src="/assets/images/char-read.svg" alt=""><img src="/assets/images/char-point.svg" alt=""><img src="/assets/images/char-worker.svg" alt=""><img src="/assets/images/char-grandma.svg" alt=""></div>
   </main>
 
   <yq-footer base="/">

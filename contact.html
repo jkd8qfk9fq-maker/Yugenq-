@@ -112,12 +112,12 @@
     ]
   }
   </script>
-  <meta name="theme-color" content="#0e1724">
+  <meta name="theme-color" content="#E37D25">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script>document.documentElement.classList.add("js");</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
@@ -138,45 +138,29 @@
     <div class="container"><a class="site-logo" href="index.html">YUGENQ</a></div>
   </yq-header>
 
-  <main id="main">
-    <section class="page-hero theme-ivory" aria-labelledby="page-title">
-      <div class="slashes slashes--side" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-      <div class="container">
-        <nav class="breadcrumb" aria-label="パンくずリスト">
-          <ol><li><a href="index.html">ホーム</a></li><li aria-current="page">お問い合わせ</li></ol>
-        </nav>
-        <div class="page-hero__inner">
-          <p class="page-hero__en" aria-hidden="true">Contact</p>
-          <div>
-            <h1 class="page-hero__title" id="page-title">お問い合わせ</h1>
-            <p class="page-hero__lead">内容を確認のうえ、担当者より3営業日以内にご連絡します。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section theme-ivory" aria-labelledby="form-title">
-      <div class="container section-grid">
-        <header class="section-head">
-          <p class="section-head__en" aria-hidden="true">Form</p>
-          <h2 class="section-head__title" id="form-title">お問い合わせフォーム</h2>
-        </header>
-        <div class="section-body">
-          <!--
-            Google フォームを埋め込む。フォームのURLは js/site.config.js の contact.googleForm で設定する。
-            未設定のとき・JavaScript が無効のときは、下のメール案内が表示される。
-          -->
-          <div class="gform" data-google-form>
+  <main id="main" class="yq26">
+<section class="phero mint">
+ <span class="crumb"><a href="index.html">ホーム</a> ＞ お問い合わせ</span>
+ <h1 class="mincho">ご質問・ご意見を<br><span class="hl">お寄せ</span>ください。</h1>
+ <p class="lead">内容を確認のうえ、担当者より3営業日以内にご連絡します。</p>
+ <div class="badge"><span>CONTACT</span><span>お問い合わせ</span><span>→</span></div>
+ <img class="person2" src="assets/images/char-suit.svg" alt=""><img class="person" src="assets/images/char-shop.svg" alt="">
+</section>
+<section class="sec white" style="padding-bottom:110px">
+ <div class="sec-head"><span class="en">FORM</span><span class="dash-pill">お問い合わせフォーム</span><span class="slash">///</span></div>
+ <div class="gform" data-google-form>
             <div class="notice">
               <p class="notice__title">お問い合わせフォームを準備しています</p>
               <p>お手数ですが、メールでお問い合わせください。</p>
               <p><a href="mailto:yugenqjp@gmail.com">yugenqjp@gmail.com</a></p>
             </div>
           </div>
-          <p class="note">フォームは Google フォームを利用しています。いただいた個人情報は、お問い合わせへの回答にのみ利用します。詳しくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p>
-        </div>
-      </div>
-    </section>
+ <p class="note">フォームは Google フォームを利用しています。いただいた個人情報は、お問い合わせへの回答にのみ利用します。詳しくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p>
+ <p class="note">メールでのお問い合わせ：<a href="mailto:yugenqjp@gmail.com">yugenqjp@gmail.com</a></p>
+ 
+ <img class="person-b" src="assets/images/char-walk.svg" alt="">
+</section>
+<div class="end-people" aria-hidden="true"><img src="assets/images/char-shop.svg" alt=""><img src="assets/images/char-read.svg" alt=""><img src="assets/images/char-point.svg" alt=""><img src="assets/images/char-worker.svg" alt=""><img src="assets/images/char-grandma.svg" alt=""></div>
   </main>
 
   <yq-footer>

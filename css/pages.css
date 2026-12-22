@@ -335,3 +335,162 @@
     justify-content: center;
   }
 }
+
+/* ==========================================================================
+   2026-12-22 リニューアル pages（トップ＋下層）
+   ========================================================================== */
+/* トップ hero */
+.yq26 .yq-hero {
+  position: relative; background: var(--yq-orange-hero);
+  padding-top: 26px; padding-bottom: 0; overflow: hidden;
+}
+.yq26 .yq-hero .kicker {
+  display: inline-block; background: var(--yq-yellow); border: 2px solid var(--yq-brown);
+  border-radius: 999px; padding: 2px 12px; font-size: 11px; font-weight: 900; letter-spacing: .12em;
+}
+.yq26 .yq-hero h1 {
+  font-size: clamp(41px, 7vw, 76px); line-height: 1.28; font-weight: 600;
+  color: var(--yq-ivory); margin: 14px 0 10px; letter-spacing: .01em;
+}
+.yq26 .yq-hero h1 .hl { color: var(--yq-brown); background: var(--yq-yellow); padding: 0 6px; }
+.yq26 .yq-hero p { font-size: 15px; font-weight: 700; color: var(--yq-brown); max-width: 34em; }
+.yq26 .town {
+  display: block; width: calc(100% + 2 * var(--yq-pad));
+  max-width: none; margin: 18px calc(-1 * var(--yq-pad)) 0; height: auto;
+}
+.yq26 .yq-hero .badge {
+  right: clamp(16px, 4vw, 72px); top: clamp(300px, 40vw, 440px);
+  width: 74px; height: 74px; background: var(--yq-yellow);
+}
+.yq26 .yq-hero .char-girl { position: absolute; left: 8px; bottom: -6px; height: 104px; width: auto; z-index: 4; }
+/* 3つの問い */
+.yq26 .questions { position: relative; padding-top: 36px; padding-bottom: 10px; background: var(--yq-ivory); }
+.yq26 .questions h2 { font-size: clamp(30px, 4.5vw, 44px); line-height: 1.4; font-weight: 600; }
+.yq26 .questions h2 .u { background: linear-gradient(transparent 62%, var(--yq-mint) 62%); }
+.yq26 .questions .char-grandma { position: absolute; right: clamp(16px, 4vw, 72px); top: 18px; height: 118px; width: auto; z-index: 2; }
+.yq26 .q { border: 2.5px solid var(--yq-brown); border-radius: 18px; padding: 16px 18px 14px; margin-top: 16px; position: relative; }
+.yq26 .q .no {
+  position: absolute; top: -13px; left: 14px; background: var(--yq-brown); color: var(--yq-yellow);
+  font-weight: 900; font-size: 12px; padding: 2px 10px; border-radius: 999px; letter-spacing: .1em;
+}
+.yq26 .q h3 { font-size: 19px; line-height: 1.45; }
+.yq26 .q p { font-size: 13px; margin-top: 4px; font-weight: 600; max-width: 24em; }
+.yq26 .q .mini { position: absolute; right: 10px; bottom: -4px; height: 74px; width: auto; z-index: 2; }
+.yq26 .q1 { background: var(--yq-yellow); transform: rotate(-.6deg); }
+.yq26 .q2 { background: var(--yq-mint); margin-left: 22px; transform: rotate(.5deg); }
+.yq26 .q3 { background: #fff; margin-right: 22px; transform: rotate(-.4deg); }
+@media (min-width: 900px) {
+  .yq26 .questions { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 24px; }
+  .yq26 .questions h2 { grid-column: 1 / -1; }
+  .yq26 .q2 { margin-left: 0; } .yq26 .q3 { margin-right: 0; }
+}
+/* 哲学 */
+.yq26 .philo {
+  position: relative; margin-top: 30px; background: var(--yq-brown); color: var(--yq-ivory);
+  border-radius: 28px 28px 0 0; padding-top: 38px; padding-bottom: 88px;
+}
+.yq26 .philo h2 { font-size: clamp(33px, 5vw, 52px); line-height: 1.45; font-weight: 600; margin: 16px 0 8px; }
+.yq26 .philo h2 .o { color: var(--yq-orange); }
+.yq26 .philo .lead { font-size: 14px; opacity: .92; max-width: 40em; }
+.yq26 .philo .vert { top: 148px; color: var(--yq-yellow); }
+.yq26 .philo .person { position: absolute; right: clamp(16px, 4vw, 72px); bottom: -58px; height: 158px; width: auto; z-index: 3; }
+/* 事業 */
+.yq26 .biz { background: var(--yq-beige); padding-top: 40px; padding-bottom: 44px; }
+.yq26 .biz h2 { font-size: clamp(30px, 4.5vw, 44px); font-weight: 600; line-height: 1.4; margin: 14px 0 4px; }
+@media (min-width: 900px) {
+  .yq26 .biz { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 28px; }
+  .yq26 .biz .sec-head, .yq26 .biz h2 { grid-column: 1 / -1; }
+}
+/* 特集2列 */
+.yq26 .features { background: var(--yq-beige); padding-top: 34px; padding-bottom: 118px; }
+.yq26 .features .char-water { position: absolute; right: 8px; top: -64px; height: 118px; width: auto; z-index: 4; }
+.yq26 .features .char-cycle { position: absolute; left: 10px; bottom: 2px; height: 104px; width: auto; z-index: 4; }
+.yq26 .feat-ticker {
+  position: relative; border: 1.5px dashed var(--yq-brown); border-radius: 999px; background: #fff;
+  padding: 8px 0 8px 168px; font-weight: 900; font-size: 15px;
+  letter-spacing: .12em; white-space: nowrap; overflow: hidden;
+}
+.yq26 .feat-ticker .flabel {
+  position: absolute; left: -2px; top: 50%; transform: translateY(-50%);
+  background: var(--yq-red); color: #fff; border-radius: 999px;
+  padding: 6px 16px; font-size: 13px; letter-spacing: .04em;
+}
+.yq26 .features .sub { margin-top: 18px; }
+.yq26 .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 14px; margin-top: 22px; }
+@media (min-width: 900px) { .yq26 .feat-grid { grid-template-columns: repeat(3, 1fr); gap: 34px 24px; } }
+.yq26 .feat { position: relative; display: block; color: var(--yq-brown); text-decoration: none; }
+.yq26 .feat .fig {
+  position: relative; height: 150px; border: 1.5px solid var(--yq-brown); border-radius: 20px;
+  overflow: hidden; background-color: #fff;
+  background-image: url(../assets/images/town.svg);
+  background-size: 320% auto; background-repeat: no-repeat;
+}
+.yq26 .feat.shadow-r .fig { box-shadow: 7px 7px 0 var(--yq-red); }
+.yq26 .feat.shadow-o .fig { box-shadow: 7px 7px 0 var(--yq-orange); }
+.yq26 .feat.shadow-m .fig { box-shadow: 7px 7px 0 var(--yq-mint); }
+.yq26 .feat.shadow-y .fig { box-shadow: 7px 7px 0 var(--yq-yellow); }
+.yq26 .feat .cat {
+  position: absolute; left: 8px; top: 138px; z-index: 3; background: var(--yq-red); color: #fff;
+  border-radius: 999px; padding: 3px 12px; font-size: 11px; font-weight: 900;
+  letter-spacing: .08em; white-space: nowrap;
+}
+.yq26 .feat h3 {
+  font-size: 15px; line-height: 1.5; font-weight: 900; margin-top: 20px; height: 46px;
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.yq26 .feat .meta { font-size: 11px; font-weight: 700; opacity: .75; margin-top: 5px; display: flex; align-items: center; gap: 6px; }
+.yq26 .feat .meta .arr {
+  margin-left: auto; width: 26px; height: 26px; border-radius: 50%;
+  border: 1.5px solid var(--yq-brown); background: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 900; opacity: 1;
+}
+.yq26 .features .all { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 30px; font-weight: 900; font-size: 14px; }
+.yq26 .features .all a:first-child { color: var(--yq-brown); text-decoration: none; border-bottom: 3px solid var(--yq-orange); }
+/* 締め */
+.yq26 .msg { background: #fff; padding-top: 48px; padding-bottom: 112px; color: var(--yq-brown); }
+.yq26 .msg h2 { font-size: clamp(28px, 4.5vw, 44px); letter-spacing: -.01em; line-height: 1.42; font-weight: 600; }
+.yq26 .msg h2 .u { background: linear-gradient(transparent 62%, var(--yq-yellow) 62%); }
+.yq26 .msg p { font-size: 14px; font-weight: 700; margin-top: 14px; max-width: 42em; }
+.yq26 .msg .cta { margin-top: 20px; }
+.yq26 .msg .badge2 {
+  right: clamp(22px, 5vw, 96px); top: 88px; width: 78px; height: 78px;
+  background: var(--yq-mint); font-size: 11px; line-height: 1.4;
+}
+.yq26 .msg .person { position: absolute; right: clamp(30px, 6vw, 120px); bottom: -52px; height: 150px; width: auto; z-index: 3; }
+.yq26 .msg .char-lookup { position: absolute; left: 10px; bottom: -46px; height: 138px; width: auto; z-index: 3; }
+/* 下層ヒーロー */
+.yq26 .phero { position: relative; padding-top: 24px; padding-bottom: 68px; }
+.yq26 .phero.orange { background: var(--yq-orange-hero); }
+.yq26 .phero.mint { background: var(--yq-mint); }
+.yq26 .phero.yellow { background: var(--yq-yellow); }
+.yq26 .phero.brown { background: var(--yq-brown); color: var(--yq-ivory); }
+.yq26 .crumb {
+  display: inline-block; background: #fff; color: var(--yq-brown);
+  border: 1.5px solid var(--yq-brown); border-radius: 999px;
+  padding: 2px 12px; font-size: 11px; font-weight: 900; letter-spacing: .08em;
+}
+.yq26 .crumb a { color: inherit; text-decoration: none; }
+.yq26 .phero h1 { font-size: clamp(38px, 6vw, 64px); line-height: 1.3; font-weight: 600; margin: 14px 0 10px; }
+.yq26 .phero h1 .hl { background: var(--yq-yellow); color: var(--yq-brown); padding: 0 3px; }
+.yq26 .phero.brown h1 .hl { background: var(--yq-orange); color: var(--yq-ivory); }
+.yq26 .phero .lead { font-size: 14px; font-weight: 700; max-width: 42em; }
+.yq26 .phero .person { position: absolute; right: clamp(14px, 4vw, 72px); bottom: -52px; height: 150px; width: auto; z-index: 3; }
+.yq26 .phero .person2 { position: absolute; right: clamp(132px, 18vw, 260px); bottom: -40px; height: 112px; width: auto; z-index: 3; }
+.yq26 .phero .badge {
+  right: clamp(16px, 4vw, 72px); top: 16px; width: 64px; height: 64px; background: var(--yq-yellow);
+}
+/* プライバシー全文 */
+.yq26 .privacy-body { max-width: 46em; margin-top: 18px; font-size: 14px; font-weight: 600; line-height: 1.9; }
+.yq26 .privacy-body h2 { font-size: 20px; margin: 2em 0 .6em; }
+.yq26 .privacy-body p, .yq26 .privacy-body ul { margin-top: 1em; }
+.yq26 .privacy-body ul { padding-left: 1.4em; }
+.yq26 .privacy-body li { margin-top: .4em; }
+.yq26 .privacy-body a { color: inherit; text-decoration-color: var(--yq-orange); text-decoration-thickness: 2px; }
+/* お問い合わせフォーム */
+.yq26 .gform { max-width: 860px; margin-top: 22px; }
+.yq26 .gform__frame { border: 1.5px solid var(--yq-brown); border-radius: 20px; box-shadow: 8px 8px 0 var(--yq-yellow); }
+.yq26 .gform .notice {
+  background: #fff; border: 1.5px solid var(--yq-brown); border-radius: 20px;
+  box-shadow: 8px 8px 0 var(--yq-yellow); padding: 24px 20px; color: var(--yq-brown);
+}

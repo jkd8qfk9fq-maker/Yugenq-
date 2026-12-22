@@ -112,13 +112,12 @@
     ]
   }
   </script>
-  <meta name="theme-color" content="#0e1724">
+  <meta name="theme-color" content="#E37D25">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script>document.documentElement.classList.add("js");</script>
-  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
@@ -139,137 +138,55 @@
     <div class="container"><a class="site-logo" href="index.html">YUGENQ</a></div>
   </yq-header>
 
-  <main id="main">
-    <section class="page-hero theme-ivory" aria-labelledby="page-title">
-      <div class="slashes slashes--side" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-      <div class="container">
-        <nav class="breadcrumb" aria-label="パンくずリスト">
-          <ol><li><a href="index.html">ホーム</a></li><li aria-current="page">日本企業百科事典</li></ol>
-        </nav>
-        <div class="page-hero__inner">
-          <p class="page-hero__en" aria-hidden="true">Encyclopedia</p>
-          <div>
-            <h1 class="page-hero__title" id="page-title">日本企業百科事典</h1>
-            <p class="page-hero__lead">企業を知ることは、日本経済を知ること。日本の上場企業を、ビジネス・財務・沿革の3つの軸から、一次資料にもとづいてわかりやすく解説する事典です。</p>
-            <div class="button-group button-group--stack-sp page-hero__nav">
-              <a class="button button--large" href="https://kigyo-hyakka.com/" target="_blank" rel="noopener">日本企業百科事典を見る<svg class="ext-icon" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M4 1.5h6.5V8M10.5 1.5 1.5 10.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="visually-hidden">（新しいタブで開きます）</span></a>
-            </div>
-          </div>
-        </div>
-        <div class="media media--wide page-visual" data-parallax="-60">
-          <img src="https://images.unsplash.com/photo-1704391904759-11e28009335d?auto=format&amp;fit=crop&amp;w=1400&amp;q=75" srcset="https://images.unsplash.com/photo-1704391904759-11e28009335d?auto=format&amp;fit=crop&amp;w=800&amp;q=75 800w, https://images.unsplash.com/photo-1704391904759-11e28009335d?auto=format&amp;fit=crop&amp;w=1400&amp;q=75 1400w, https://images.unsplash.com/photo-1704391904759-11e28009335d?auto=format&amp;fit=crop&amp;w=2000&amp;q=75 2000w" sizes="(min-width: 1216px) 1120px, 92vw" alt="書物が並ぶ図書室の書架" width="1600" height="1000" decoding="async">
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== 概要 ===== -->
-    <section class="section theme-ivory" aria-labelledby="about-title">
-      <div class="container section-grid">
-        <header class="section-head">
-          <p class="section-head__en" aria-hidden="true">About</p>
-          <h2 class="section-head__title" id="about-title">事典について</h2>
-        </header>
-        <div class="section-body">
-          <div class="feature-split">
-            <div class="stack">
-              <p class="statement statement--sm">何をしている会社かが、<br>わかる事典。</p>
-              <div class="body-text">
-                <p>企業の情報は、決算資料やウェブサイト、報道など、さまざまな場所に散らばっています。日本企業百科事典は、有価証券報告書やEDINETなどの公開資料をもとに、一社ごとに「何をしている会社か」「どうやって儲けているか」「いまの形になるまで」を整理して解説します。</p>
-                <p>専門用語には用語集を用意し、業界ごとに企業を見比べることもできます。YUGENQの理念「知っているから、日本が強くなる」を、もっとも直接的にかたちにしたサービスです。</p>
-              </div>
-            </div>
-
-            <!-- Entry component : 日本企業百科事典の掲載項目（https://kigyo-hyakka.com/companies/toyota/ より） -->
-            <article class="entry" aria-labelledby="entry-toyota">
-              <p class="entry__badge">掲載項目から</p>
-              <header class="entry__head">
-                <h3 class="entry__word" id="entry-toyota">トヨタ自動車</h3>
-                <p class="entry__reading">トヨタ自動車株式会社</p>
-              </header>
-              <dl class="entry__meta">
-                <div><dt>証券コード</dt><dd>7203</dd></div>
-                <div><dt>上場市場</dt><dd>東証プライム・名証プレミア</dd></div>
-                <div><dt>業界</dt><dd>自動車・金融</dd></div>
-                <div><dt>創立</dt><dd>1937年</dd></div>
-                <div><dt>営業収益</dt><dd>50兆6,850億円</dd></div>
-              </dl>
-              <p class="entry__body">
-                トヨタやレクサス、ダイハツのブランドで自動車を設計・製造して世界で販売し、車のローンやリースも提供する会社。
-              </p>
-              <ul class="entry__related" aria-label="業界">
-                <li class="tag">自動車</li>
-                <li class="tag">金融</li>
-              </ul>
-              <div class="entry__foot">
-                <p class="note">営業収益は2026年3月期・連結。出典：日本企業百科事典「トヨタ自動車」（最終更新 2026年9月14日）</p>
-                <a class="text-link" href="https://kigyo-hyakka.com/companies/toyota/" target="_blank" rel="noopener">この企業を読む<svg class="ext-icon" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M4 1.5h6.5V8M10.5 1.5 1.5 10.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="visually-hidden">（新しいタブで開きます）</span></a>
-              </div>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== 編集方針 ===== -->
-    <section class="section theme-white" aria-labelledby="editorial-title">
-      <div class="container section-grid">
-        <header class="section-head">
-          <p class="section-head__en" aria-hidden="true">Editorial</p>
-          <h2 class="section-head__title" id="editorial-title">編集方針</h2>
-        </header>
-        <div class="section-body">
-          <dl class="value-list">
-            <div class="value-list__item">
-              <dt class="value-list__term">出典を示す</dt>
-              <dd class="value-list__desc">記述には出典を付けます。有価証券報告書、統合報告書、官公庁の公表資料など、確認できる一次情報を優先します。</dd>
-            </div>
-            <div class="value-list__item">
-              <dt class="value-list__term">評価をしない</dt>
-              <dd class="value-list__desc">企業の優劣や将来性の評価は記載しません。事実を記録し、判断は読み手に委ねます。</dd>
-            </div>
-            <div class="value-list__item">
-              <dt class="value-list__term">継続して更新する</dt>
-              <dd class="value-list__desc">決算や組織の変更にあわせて項目を更新し、更新日と変更点を項目ごとに記録します。</dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== 業種索引 ===== -->
-    <section class="section theme-ivory" aria-labelledby="index-title">
-      <div class="container section-grid">
-        <header class="section-head">
-          <p class="section-head__en" aria-hidden="true">Index</p>
-          <h2 class="section-head__title" id="index-title">業界から探す</h2>
-        </header>
-        <div class="section-body">
-          <p class="body-text">日本企業百科事典では、業界ごとに企業を一覧できます。主な業界は次のとおりです。</p>
-          <ul class="index-grid">
-            <li><a class="index-grid__link" href="https://kigyo-hyakka.com/industries/electronics/" target="_blank" rel="noopener"><span class="index-grid__name">電機・エレクトロニクス</span><svg class="ext-icon" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M4 1.5h6.5V8M10.5 1.5 1.5 10.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="visually-hidden">（新しいタブで開きます）</span></a></li>
-            <li><a class="index-grid__link" href="https://kigyo-hyakka.com/industries/it/" target="_blank" rel="noopener"><span class="index-grid__name">IT・ソフトウェア</span><svg class="ext-icon" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M4 1.5h6.5V8M10.5 1.5 1.5 10.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="visually-hidden">（新しいタブで開きます）</span></a></li>
-            <li><a class="index-grid__link" href="https://kigyo-hyakka.com/industries/finance/" target="_blank" rel="noopener"><span class="index-grid__name">金融</span><svg class="ext-icon" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M4 1.5h6.5V8M10.5 1.5 1.5 10.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="visually-hidden">（新しいタブで開きます）</span></a></li>
-            <li><a class="index-grid__link" href="https://kigyo-hyakka.com/industries/semiconductors/" target="_blank" rel="noopener"><span class="index-grid__name">半導体</span><svg class="ext-icon" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M4 1.5h6.5V8M10.5 1.5 1.5 10.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="visually-hidden">（新しいタブで開きます）</span></a></li>
-            <li><a class="index-grid__link" href="https://kigyo-hyakka.com/industries/real-estate/" target="_blank" rel="noopener"><span class="index-grid__name">不動産</span><svg class="ext-icon" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M4 1.5h6.5V8M10.5 1.5 1.5 10.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="visually-hidden">（新しいタブで開きます）</span></a></li>
-            <li><a class="index-grid__link" href="https://kigyo-hyakka.com/industries/construction/" target="_blank" rel="noopener"><span class="index-grid__name">建設</span><svg class="ext-icon" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M4 1.5h6.5V8M10.5 1.5 1.5 10.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="visually-hidden">（新しいタブで開きます）</span></a></li>
-            <li><a class="index-grid__link" href="https://kigyo-hyakka.com/industries/retail/" target="_blank" rel="noopener"><span class="index-grid__name">小売</span><svg class="ext-icon" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M4 1.5h6.5V8M10.5 1.5 1.5 10.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="visually-hidden">（新しいタブで開きます）</span></a></li>
-            <li><a class="index-grid__link" href="https://kigyo-hyakka.com/industries/chemicals/" target="_blank" rel="noopener"><span class="index-grid__name">化学</span><svg class="ext-icon" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M4 1.5h6.5V8M10.5 1.5 1.5 10.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="visually-hidden">（新しいタブで開きます）</span></a></li>
-          </ul>
-          <div><a class="text-link" href="https://kigyo-hyakka.com/industries/" target="_blank" rel="noopener">すべての業界を見る<svg class="ext-icon" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M4 1.5h6.5V8M10.5 1.5 1.5 10.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="visually-hidden">（新しいタブで開きます）</span></a></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="cta-band theme-charcoal" aria-labelledby="cta-title">
-      <div class="slashes slashes--side" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-      <div class="container cta-band__inner">
-        <div>
-          <h2 class="cta-band__title" id="cta-title">日本企業百科事典で、企業を調べる</h2>
-          <p class="cta-band__text">企業名・証券コード・業界から検索できます。ご意見・ご要望は<a href="contact.html">お問い合わせ</a>から。</p>
-        </div>
-        <a class="button button--large" href="https://kigyo-hyakka.com/" target="_blank" rel="noopener">日本企業百科事典を見る<svg class="ext-icon" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M4 1.5h6.5V8M10.5 1.5 1.5 10.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><span class="visually-hidden">（新しいタブで開きます）</span></a>
-      </div>
-    </section>
+  <main id="main" class="yq26">
+<section class="phero orange">
+ <span class="crumb"><a href="index.html">ホーム</a> ＞ <span class=nw>日本企業百科事典</span></span>
+ <h1 class="mincho">企業を知ることは、<br><span class="hl">日本経済</span>を<br>知ること。</h1>
+ <p class="lead">日本の上場企業を、<span class=nw>ビジネス・財務・沿革</span>の3つの軸から、<span class=nw>一次資料</span>にもとづいてわかりやすく解説する事典です。</p>
+ <p style="margin-top:16px"><a class="cta" href="https://kigyo-hyakka.com/" target="_blank" rel="noopener"><span class=nw>日本企業百科事典</span>を見る <small>→</small></a></p>
+ <div class="badge"><span>PICK UP</span><span>事典へ</span><span>→</span></div>
+ <img class="person2" src="assets/images/char-grandma.svg" alt=""><img class="person" src="assets/images/char-lookup.svg" alt="">
+</section>
+<div class="ticker"><span class="tlabel">掲載項目から</span>トヨタ自動車 ・ 7203 ・ 自動車 ・ 金融 ・ トヨタ自動車 ・</div>
+<section class="sec ivory">
+ <div class="sec-head"><span class="en">ABOUT</span><span class="dash-pill">事典について</span><span class="slash">///</span></div>
+ <h2 class="big mincho">何をしている会社かが、<br>わかる事典。</h2>
+ <p class="body">企業の情報は、決算資料やウェブサイト、報道など、さまざまな場所に散らばっています。<span class=nw>日本企業百科事典</span>は、有価証券報告書やEDINETなどの公開資料をもとに、一社ごとに「何をしている会社か」「どうやって儲けているか」「いまの形になるまで」を整理して解説します。</p>
+ <p class="body">専門用語には用語集を用意し、業界ごとに企業を見比べることもできます。YUGENQの理念「知っているから、日本が強くなる」を、もっとも直接的にかたちにしたサービスです。</p>
+ <div class="card shadow-y rise">
+  <div class="art art-y"><div class="ground"></div></div>
+  <span class="tag">掲載項目から</span>
+  <img class="person" src="assets/images/char-worker.svg" alt=""><img class="mini" src="assets/images/char-point.svg" alt="">
+  <div class="body"><h3>トヨタ自動車</h3>
+  <p>トヨタやレクサス、ダイハツのブランドで自動車を設計・製造して世界で販売し、車のローンやリースも提供する会社。</p>
+  <table class="spec" style="box-shadow:none;margin-top:14px">
+   <tr><th>証券コード</th><td>7203</td></tr>
+   <tr><th>上場市場</th><td>東証プライム・名証プレミア</td></tr>
+   <tr><th>業界</th><td>自動車・金融</td></tr>
+   <tr><th>創立</th><td>1937年</td></tr>
+   <tr><th>営業収益</th><td>50兆6,850億円</td></tr>
+  </table>
+  <p class="note">営業収益は2026年3月期・連結。出典：<span class=nw>日本企業百科事典</span>「トヨタ自動車」（最終更新 2026年9月14日）</p>
+  <div class="go"><a href="https://kigyo-hyakka.com/companies/toyota/" target="_blank" rel="noopener">この企業を読む</a><a class="arrow-btn" href="https://kigyo-hyakka.com/companies/toyota/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><svg width="18" height="14" viewBox="0 0 18 14"><path d="M1 7h15M11 1l6 6-6 6" fill="none" stroke="#EFFB41" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></div>
+</section>
+<section class="sec brown" style="padding-bottom:96px">
+ <div class="sec-head"><span class="en">EDITORIAL</span><span class="dash-pill">編集方針</span><span class="slash">///</span></div>
+ <ul class="rules">
+  <li><i>01</i><div><b>出典を示す</b><span>記述には出典を付けます。有価証券報告書、統合報告書、官公庁の公表資料など、確認できる一次情報を優先します。</span></div></li>
+  <li><i>02</i><div><b>評価をしない</b><span>企業の優劣や将来性の評価は記載しません。事実を記録し、判断は読み手に委ねます。</span></div></li>
+  <li><i>03</i><div><b>継続して更新する</b><span>決算や組織の変更にあわせて項目を更新し、更新日と変更点を項目ごとに記録します。</span></div></li>
+ </ul>
+ <img class="person-bl" src="assets/images/char-read.svg" alt="">
+</section>
+<section class="sec beige" style="padding-bottom:110px">
+ <div class="sec-head"><span class="en">INDEX</span><span class="dash-pill">業界から探す</span><span class="slash">///</span></div>
+ <p class="body"><span class=nw>日本企業百科事典</span>では、業界ごとに企業を一覧できます。主な業界は次のとおりです。</p>
+ <div class="chips"><a class="chip" href="https://kigyo-hyakka.com/industries/electronics/" target="_blank" rel="noopener">電機・エレクトロニクス</a><a class="chip" href="https://kigyo-hyakka.com/industries/it/" target="_blank" rel="noopener">IT・ソフトウェア</a><a class="chip" href="https://kigyo-hyakka.com/industries/finance/" target="_blank" rel="noopener">金融</a><a class="chip" href="https://kigyo-hyakka.com/industries/semiconductors/" target="_blank" rel="noopener">半導体</a><a class="chip" href="https://kigyo-hyakka.com/industries/real-estate/" target="_blank" rel="noopener">不動産</a><a class="chip" href="https://kigyo-hyakka.com/industries/construction/" target="_blank" rel="noopener">建設</a><a class="chip" href="https://kigyo-hyakka.com/industries/retail/" target="_blank" rel="noopener">小売</a><a class="chip" href="https://kigyo-hyakka.com/industries/chemicals/" target="_blank" rel="noopener">化学</a></div>
+ <p style="margin-top:24px"><a class="cta" href="https://kigyo-hyakka.com/industries/" target="_blank" rel="noopener">すべての業界を見る <small>→</small></a></p>
+ <p class="body">企業名・証券コード・業界から検索できます。ご意見・ご要望は<a href="contact.html">お問い合わせ</a>から。</p>
+ <img class="person-b" src="assets/images/char-shop.svg" alt="">
+</section>
+<div class="end-people" aria-hidden="true"><img src="assets/images/char-shop.svg" alt=""><img src="assets/images/char-read.svg" alt=""><img src="assets/images/char-point.svg" alt=""><img src="assets/images/char-worker.svg" alt=""><img src="assets/images/char-grandma.svg" alt=""></div>
   </main>
 
   <yq-footer>

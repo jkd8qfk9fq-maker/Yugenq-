@@ -112,13 +112,12 @@
     ]
   }
   </script>
-  <meta name="theme-color" content="#0e1724">
+  <meta name="theme-color" content="#E37D25">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script>document.documentElement.classList.add("js");</script>
-  <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
@@ -140,41 +139,38 @@
     <div class="container"><a class="site-logo" href="index.html">YUGENQ</a></div>
   </yq-header>
 
-  <main id="main">
-    <section class="page-hero theme-ivory" aria-labelledby="page-title">
-      <div class="slashes slashes--side" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-      <div class="container">
-        <nav class="breadcrumb" aria-label="パンくずリスト">
-          <ol><li><a href="index.html">ホーム</a></li><li aria-current="page">公式SNS</li></ol>
-        </nav>
-        <div class="page-hero__inner">
-          <p class="page-hero__en" aria-hidden="true">Social</p>
-          <div>
-            <h1 class="page-hero__title" id="page-title">公式SNS</h1>
-            <p class="page-hero__lead">日本企業百科事典の更新や、YUGENQからのお知らせを発信しています。</p>
-          </div>
-        </div>
-        <div class="media media--wide page-visual" data-parallax="-60">
-          <img src="https://images.unsplash.com/photo-1532356884227-66d7c0e9e4c2?auto=format&amp;fit=crop&amp;w=1400&amp;q=75" srcset="https://images.unsplash.com/photo-1532356884227-66d7c0e9e4c2?auto=format&amp;fit=crop&amp;w=800&amp;q=75 800w, https://images.unsplash.com/photo-1532356884227-66d7c0e9e4c2?auto=format&amp;fit=crop&amp;w=1400&amp;q=75 1400w, https://images.unsplash.com/photo-1532356884227-66d7c0e9e4c2?auto=format&amp;fit=crop&amp;w=2000&amp;q=75 2000w" sizes="(min-width: 1216px) 1120px, 92vw" alt="スマートフォンを操作する手" width="1600" height="1000" decoding="async">
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== アカウント一覧（js/site.config.js の social から生成） ===== -->
-    <section class="section theme-ivory" aria-labelledby="accounts-title">
-      <div class="container section-grid">
-        <header class="section-head">
-          <p class="section-head__en" aria-hidden="true">Accounts</p>
-          <h2 class="section-head__title" id="accounts-title">公式アカウント</h2>
-        </header>
-        <div class="section-body">
-          <yq-social-accounts>
-            <p class="note">公式アカウントの一覧を表示するには JavaScript を有効にしてください。</p>
-          </yq-social-accounts>
-        </div>
-      </div>
-    </section>
-
+  <main id="main" class="yq26">
+<section class="phero yellow">
+ <span class="crumb"><a href="index.html">ホーム</a> ＞ 公式SNS</span>
+ <h1 class="mincho">更新と<span class="hl">お知らせ</span>を、<br>ここから。</h1>
+ <p class="lead"><span class=nw>日本企業百科事典</span>の更新や、YUGENQからのお知らせを発信しています。</p>
+ <div class="badge"><span>SOCIAL</span><span>公式SNS</span><span>→</span></div>
+ <img class="person2" src="assets/images/char-news.svg" alt=""><img class="person" src="assets/images/char-girl.svg" alt="">
+</section>
+<div class="ticker"><span class="tlabel">公式アカウント</span>X ・ Instagram ・ YouTube ・ X ・ Instagram ・ YouTube ・</div>
+<section class="sec beige" style="padding-bottom:110px">
+ <div class="sec-head"><span class="en">ACCOUNTS</span><span class="dash-pill">公式アカウント</span><span class="slash">///</span></div>
+ <div class="card shadow-o rise">
+  <div class="art art-i"><div class="ground"></div></div>
+  <span class="tag">@YUGENQjp</span>
+  <img class="person" src="assets/images/char-news.svg" alt=""><img class="mini" src="assets/images/char-suit.svg" alt="">
+  <div class="body"><h3>X</h3><p><span class=nw>日本企業百科事典</span>の更新とお知らせ</p>
+  <div class="go"><a href="https://x.com/YUGENQjp" target="_blank" rel="noopener">フォローする</a><a class="arrow-btn" href="https://x.com/YUGENQjp" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><svg width="18" height="14" viewBox="0 0 18 14"><path d="M1 7h15M11 1l6 6-6 6" fill="none" stroke="#EFFB41" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></div>
+ <div class="card shadow-y rise">
+  <div class="art art-m"><div class="ground"></div></div>
+  <span class="tag">@nihonkigyohyakka</span>
+  <img class="person" src="assets/images/char-girl.svg" alt=""><img class="mini" src="assets/images/char-water.svg" alt="">
+  <div class="body"><h3>Instagram</h3><p><span class=nw>日本企業百科事典</span>の公式アカウント</p>
+  <div class="go"><a href="https://www.instagram.com/nihonkigyohyakka/" target="_blank" rel="noopener">フォローする</a><a class="arrow-btn" href="https://www.instagram.com/nihonkigyohyakka/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><svg width="18" height="14" viewBox="0 0 18 14"><path d="M1 7h15M11 1l6 6-6 6" fill="none" stroke="#EFFB41" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></div>
+ <div class="card shadow-m rise">
+  <div class="art art-o"><div class="ground"></div></div>
+  <span class="tag">@<span class=nw>日本企業百科事典</span></span>
+  <img class="person" src="assets/images/char-point.svg" alt=""><img class="mini" src="assets/images/char-student.svg" alt="">
+  <div class="body"><h3>YouTube</h3><p><span class=nw>日本企業百科事典</span>の公式チャンネル</p>
+  <div class="go"><a href="https://www.youtube.com/@%E6%97%A5%E6%9C%AC%E4%BC%81%E6%A5%AD%E7%99%BE%E7%A7%91%E4%BA%8B%E5%85%B8" target="_blank" rel="noopener">フォローする</a><a class="arrow-btn" href="https://www.youtube.com/@%E6%97%A5%E6%9C%AC%E4%BC%81%E6%A5%AD%E7%99%BE%E7%A7%91%E4%BA%8B%E5%85%B8" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><svg width="18" height="14" viewBox="0 0 18 14"><path d="M1 7h15M11 1l6 6-6 6" fill="none" stroke="#EFFB41" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></div>
+ <img class="person-b" src="assets/images/char-cycle.svg" alt="">
+</section>
+<div class="end-people" aria-hidden="true"><img src="assets/images/char-shop.svg" alt=""><img src="assets/images/char-read.svg" alt=""><img src="assets/images/char-point.svg" alt=""><img src="assets/images/char-worker.svg" alt=""><img src="assets/images/char-grandma.svg" alt=""></div>
   </main>
 
   <yq-footer>
