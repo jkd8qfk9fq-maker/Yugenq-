@@ -12,6 +12,10 @@ YQ.config = {
   // 日本企業百科事典（外部サイト）
   encyclopediaUrl: "https://kigyo-hyakka.com/",
 
+  // 日ノ本市（β）の公開リンク。発行されたらここにURLを入れるだけで、
+  // hinomoto.html の「ゲームをはじめる」ボタンが有効になる（空の間は「公開準備中」表示）。
+  gameUrl: "",
+
   // グローバルナビゲーション（表示順）
   // children を持つ項目は、PC ではドロップダウン、スマートフォンでは下層リストとして表示される。
   // external: true の項目は新しいタブで開く。
@@ -24,7 +28,8 @@ YQ.config = {
         { key: "encyclopedia", ja: "日本企業百科事典について", href: "encyclopedia.html" },
         { key: "encyclopedia-app", ja: "日本企業百科事典を見る", href: "https://kigyo-hyakka.com/", external: true },
         { key: "learn-app",        ja: "学習サービス（分析訓練環境）", href: "https://kigyo-hyakka.com/learn", external: true },
-        { key: "shindan-app",      ja: "日本企業百科事典 企業タイプ診断（無料）", href: "https://shindan.kigyo-hyakka.com/", external: true }
+        { key: "shindan-app",      ja: "日本企業百科事典 企業タイプ診断（無料）", href: "https://shindan.kigyo-hyakka.com/", external: true },
+        { key: "hinomoto",         ja: "日ノ本市（β）",             href: "hinomoto.html" }
       ]
     },
     { key: "social",       label: "Social",       ja: "公式SNS",          href: "social.html" },
