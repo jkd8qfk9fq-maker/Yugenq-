@@ -551,3 +551,16 @@
   justify-content: space-between;
 }
 .yq26 .end-people img { height: 92px; margin-right: 0; flex: none; }
+
+/* キャラ抽出の見直し（2026-12-28）: 全身＋余白で再抽出した画像に合わせ、
+   セクション境界の重なり（margin-top:-28px）で足元が隠れない位置に置く */
+.yq26 .yq-hero .char-girl { bottom: 38px; }
+.yq26 .philo { padding-bottom: 178px; }
+.yq26 .philo .person { bottom: 38px; }
+.yq26 .features { padding-bottom: 156px; }
+.yq26 .features .char-cycle { bottom: 38px; height: 104px; }
+.yq26 .phero { padding-bottom: 178px !important; }
+.yq26 .phero .person, .yq26 .phero .person2 { bottom: 38px; }
+.yq26 .sec:has(> .person-b), .yq26 .sec:has(> .person-bl) { padding-bottom: 178px !important; }
+.yq26 .sec .person-b, .yq26 .sec .person-bl { bottom: 38px; }
+.yq26 .end-people { margin-bottom: 0; }
