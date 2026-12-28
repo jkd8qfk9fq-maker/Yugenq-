@@ -10,7 +10,7 @@
 <meta property="og:description" content="いつもの夕方の街に、知らない日本がある。ものから企業を発見し、街の問題を知識で解決する学習ゲーム。">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%232A1A0A%27/%3E%3Ccircle cx=%2744%27 cy=%2720%27 r=%2710%27 fill=%27%23E37D25%27/%3E%3Crect x=%2710%27 y=%2734%27 width=%2744%27 height=%2720%27 fill=%27%23F7EBDC%27/%3E%3C/svg%3E">
-<title>日ノ本市 レトロRPG 版 v92</title>
+<title>日ノ本市 レトロRPG 版 v93</title>
 <style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
 :root{--ol:#311F05;--cream:#F7EBDC;--creamD:#E6D3B8;--or:#E37D25;--orL:#F29A45;--yl:#EFC75E;--gr:#3F8F6A;--dk:#2A1A0A;--ink:#311F05;--mute:#6B543A;--safeB:env(safe-area-inset-bottom,0px);--safeT:env(safe-area-inset-top,0px)}
@@ -983,8 +983,8 @@ body.pad-0{--padScale:.82}body.pad-1{--padScale:1}body.pad-2{--padScale:1.18}bod
   </div>
   <div id="fatal" hidden role="alert"><h2>うまく表示できませんでした</h2><p></p><code></code><button onclick="location.reload()" class="big">再読み込みする</button></div>
   <noscript><p style="color:#F7EBDC;padding:24px;line-height:1.8">このゲームにはJavaScriptが必要です。ブラウザの設定でJavaScriptを有効にして、再読み込みしてください。</p></noscript>
-  <!-- v52-C 容量表示: 約16.1MB は preview-v92-390.html 実測
-       16,105,498 bytes（16.1MB）に一致（v88で写真188枚448px WebP q70
+  <!-- v52-C 容量表示: 約16.1MB は preview-v93-390.html 実測
+       16,105,680 bytes（16.1MB）に一致（v88で写真188枚448px WebP q70
        ＋ロゴアトラス75%化）。統合担当は build 後の実ファイル
        サイズ/1,000,000 を小数1桁に丸めてこの数値だけ更新すること
        （verify.mjs が実サイズとの差0.6MB未満を検査する）。 -->
@@ -14002,7 +14002,7 @@ mergeInto = function (other) { _mergeIntoCore(other); mergeExtraFrom(other); };
 
 
 /* ---------- menu / settings ---------- */
-/* v72: build version from the document title (shell.html v92),
+/* v72: build version from the document title (shell.html v93),
    shown in the menu and このゲームについて so the player can tell
    whether the phone is running the latest build or a cached one. */
 function gameVersion() { return (document.title.match(/版\s*(v[0-9]+[a-z]*)/) || [])[1] || ''; }
@@ -14060,7 +14060,7 @@ function openMenu() {
 function openAbout() {
   const checked = (LINKS.checkedAt || '').slice(0, 10);
   // v21: the build version is already in the document title (shell.html
-  // v92); show it here so a player can identify what they are
+  // v93); show it here so a player can identify what they are
   // running. If the placeholder was never substituted, show nothing
   // rather than a made-up version.
   const ver = gameVersion();
@@ -21345,15 +21345,16 @@ const STORY2 = (() => {
         '<div class="acct-tbtns"><button type="button" class="alt" data-acct-title="home">アカウント・姿を変える</button></div>';
     } else {
       // v85 (analysis-v84 item4): one start button only (はじめる／つづきから
-      // in shell.html). The duplicate 「ログインせずに遊ぶ」 is gone, and
-      // 「ログインする」 is not shown while no account exists on this device
-      // (it was a dead end). Create/login stay as secondary routes below.
+      // in shell.html). The duplicate 「ログインせずに遊ぶ」 is gone.
+      // v93 (Sugimoto指示): 「アカウントを作る」の隣に「ログインする」を
+      // 常に並べる。アカウント0件でも表示し、押すと openLoginPicker が
+      // 「まだアカウントがありません」＋作成導線を出す（行き止まりにしない）。
       box.innerHTML =
         '<div class="acct-tbtns"><div class="acct-pair">' +
         '<button type="button" data-acct-title="create">アカウントを作る<small>メール・名前・姿を決める</small></button>' +
-        (store.accounts.length
-          ? '<button type="button" class="alt" data-acct-title="login">ログインする<small>PINで続きから</small></button>'
-          : '') + '</div></div>' +
+        '<button type="button" class="alt" data-acct-title="login">ログインする<small>' +
+        (store.accounts.length ? 'PINで続きから' : '作ったアカウントで続きから') +
+        '</small></button></div></div>' +
         '<p class="acct-tnote">アカウントを作らなくても、そのまま遊べます。メールアドレスで登録すると記録と姿を分けて保存でき、百科事典でも同じメールでログインできます。自動ログインの連携はまだつながっていません。</p>';
     }
     box.querySelectorAll('[data-acct-title]').forEach(b => b.onclick = () => {
