@@ -10,7 +10,7 @@
 <meta property="og:description" content="いつもの夕方の街に、知らない日本がある。ものから企業を発見し、街の問題を知識で解決する学習ゲーム。">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%232A1A0A%27/%3E%3Ccircle cx=%2744%27 cy=%2720%27 r=%2710%27 fill=%27%23E37D25%27/%3E%3Crect x=%2710%27 y=%2734%27 width=%2744%27 height=%2720%27 fill=%27%23F7EBDC%27/%3E%3C/svg%3E">
-<title>日ノ本市 レトロRPG 版 v96</title>
+<title>日ノ本市 レトロRPG 版 v97</title>
 <style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
 :root{--ol:#311F05;--cream:#F7EBDC;--creamD:#E6D3B8;--or:#E37D25;--orL:#F29A45;--yl:#EFC75E;--gr:#3F8F6A;--dk:#2A1A0A;--ink:#311F05;--mute:#6B543A;--safeB:env(safe-area-inset-bottom,0px);--safeT:env(safe-area-inset-top,0px)}
@@ -11005,7 +11005,12 @@ function computeGuideTarget() {
       else if (P.map === 'town') { const d = toPlaceDoor(person.map); if (!d) return false; [GUIDE.x, GUIDE.y] = d; GUIDE.label = PLACE_NAME[person.map]; }
       else { toExit(person.name + 'さんへ'); } return true; };
     if (ist.st === 'active' && !incidentCluesDone(inc)) {
-      const left = inc.clues.filter(id => !incidentClueDone(inc, id)).map(id => ({ id, it: ITEM.get(id), sp: spotOf(id) })).sort((a, b) => distTo(a.sp) - distTo(b.sp));
+      // v97: 手がかりの優先も実歩行（routeSteps）で測る。旧 distTo は他施設を
+      // 一律同距離にし、座標の近い施設を近い施設より先に指しえた（v95 cur案内と同型）
+      const left = inc.clues.filter(id => !incidentClueDone(inc, id)).map(id => ({ id, it: ITEM.get(id), sp: spotOf(id) }))
+        .map(c => ({ ...c, steps: routeSteps({ map: c.it.k, spot: c.sp }) }))
+        .filter(c => c.steps != null && isFinite(c.steps))
+        .sort((a, b) => a.steps - b.steps || String(a.sp.id).localeCompare(String(b.sp.id)));
       const c = left[0];
       if (c) {
         if (P.map === c.it.k) { GUIDE.spot = c.sp; GUIDE.x = c.sp.x + .5; GUIDE.y = c.sp.y; GUIDE.label = '手がかりの棚'; }
@@ -11066,7 +11071,12 @@ function computeGuide() {
   GUIDE.dirText = dirWord(Math.round(GUIDE.x - P.x), Math.round(GUIDE.y - P.y));
   GUIDE.distText = GUIDE.viaExit ? '出口まで' + distText(steps) : distText(steps);
 }
-function nearestOpenSpot(m) { let best = null, bd = 1e9; for (const sp of m.spots) { if (!sp.items.some(id => !S.foundSet.has(id))) continue; const d = Math.abs(sp.x + .5 - P.x) + Math.abs(sp.y - P.y); if (d < bd) { bd = d; best = sp; } } return best; }
+function nearestOpenSpot(m) { // v97: 棚を回り込む実歩行で測る（旧: 座標マンハッタン、壁・棚越し）
+  let best = null, bd = 1e9;
+  for (const sp of m.spots) { if (!sp.items.some(id => !S.foundSet.has(id))) continue;
+    const d = routeSteps({ map: P.map, spot: sp });
+    if (d != null && isFinite(d) && d < bd) { bd = d; best = sp; } }
+  return best; }
 function drawGuide(m) {
   if (GUIDE.x === null || UI.lock()) return;
   const wx = GUIDE.x * T + 8, wy = GUIDE.y * T + 4; const [sx, sy] = toScreen(wx, wy), d = VIEW.dpr;
@@ -12092,10 +12102,24 @@ const spotShort = sp => {
   if (r === undefined) { r = sp.label.replace(/（.*?）/g, ''); _spotShortCache.set(sp, r); }
   return r;
 };
-function distTo(sp) { const pl = sp.id.split('#')[0]; return pl === P.map ? Math.abs(sp.x + .5 - P.x) + Math.abs(sp.y - P.y) : 100 + (P.map === 'town' ? 0 : 20); }
+/* v97: pickNear の距離を実歩行（routeSteps: 出口→街→入口→棚）へ統一。
+   旧 distTo は他施設の棚を一律同距離（100/120）にし、次の一手・図鑑の
+   施設ジャンプ・同行者案内などが「座標の近い施設」を「歩いて近い施設」
+   より先に指しえた（v95でcur案内・再訪だけ直し、ここが残っていた）。
+   棚単位に重複排除してから測るので候補が多くても棚数ぶんだけ。
+   preferOther（別の施設を優先）の段は従来どおり距離より先に効く。
+   到達不能の棚は除き、全件到達不能なら null（呼び出し側は従来どおり
+   行を出さない／toastに落とす）。未発見ものの名前は出さない前提は不変。 */
 function pickNear(ids, preferOther, place) { // nearest unfound thing among ids (another facility first when asked)
+  const shelves = new Map();
+  for (const id of ids) { if (S.foundSet.has(id)) continue; const it = ITEM.get(id), sp = spotOf(id);
+    if (it && sp && !shelves.has(sp.id)) shelves.set(sp.id, { id, sp, it }); }
   let best = null, bd = 1e9;
-  for (const id of ids) { if (S.foundSet.has(id)) continue; const it = ITEM.get(id), sp = spotOf(id); let d = distTo(sp) + sp.y * .001; if (preferOther && it.k === place) d += 1000; if (d < bd) { bd = d; best = { id, sp, it }; } }
+  for (const c of shelves.values()) {
+    const steps = routeSteps({ map: c.it.k, spot: c.sp });
+    if (steps == null || !isFinite(steps)) continue;
+    const d = (preferOther && c.it.k === place ? 1e6 : 0) + steps;
+    if (d < bd || (d === bd && best && String(c.sp.id).localeCompare(String(best.sp.id)) < 0)) { bd = d; best = c; } }
   return best;
 }
 /* ---------- quest-first ordering (Sugimoto: クエスト中は企業もクエスト優先) ----------
@@ -12349,7 +12373,13 @@ function pickOtherPlace(here) { // fact-based: found ratio per facility, then th
     let tot = 0, got = 0; for (const sp of m.spots) for (const id of sp.items) { tot++; if (S.foundSet.has(id)) got++; }
     if (!tot || got === tot) continue; const r = got / tot; if (!best || r < best.r) best = { k, r, m }; }
   if (!best) return null;
-  const sp = best.m.spots.map(sp => ({ sp, left: sp.items.filter(y => !S.foundSet.has(y)).length })).filter(x => x.left).sort((a, b) => b.left - a.left || b.sp.y - a.sp.y)[0];
+  // v97: 施設の選び方（発見率が最も低い）は不変。棚は未発見数が同数なら
+  // 入口から歩いて近い棚（旧: y座標の大きい棚＝入口から遠い側を選びがち）
+  const sp = best.m.spots.map(sp => ({ sp, left: sp.items.filter(y => !S.foundSet.has(y)).length,
+      steps: routeSteps({ map: best.k, spot: sp }) })).filter(x => x.left)
+    .sort((a, b) => b.left - a.left ||
+      ((a.steps == null ? 1e9 : a.steps) - (b.steps == null ? 1e9 : b.steps)) ||
+      String(a.sp.id).localeCompare(String(b.sp.id)))[0];
   return sp && { k: best.k, sp: sp.sp, left: sp.left };
 }
 /* walking routes across places: inside → exit → town door → inside → shelf (or the person) */
@@ -14095,7 +14125,7 @@ mergeInto = function (other) { _mergeIntoCore(other); mergeExtraFrom(other); };
 
 
 /* ---------- menu / settings ---------- */
-/* v72: build version from the document title (shell.html v96),
+/* v72: build version from the document title (shell.html v97),
    shown in the menu and このゲームについて so the player can tell
    whether the phone is running the latest build or a cached one. */
 function gameVersion() { return (document.title.match(/版\s*(v[0-9]+[a-z]*)/) || [])[1] || ''; }
@@ -14153,7 +14183,7 @@ function openMenu() {
 function openAbout() {
   const checked = (LINKS.checkedAt || '').slice(0, 10);
   // v21: the build version is already in the document title (shell.html
-  // v96); show it here so a player can identify what they are
+  // v97); show it here so a player can identify what they are
   // running. If the placeholder was never substituted, show nothing
   // rather than a made-up version.
   const ver = gameVersion();
@@ -14729,6 +14759,12 @@ window.addEventListener('storage', e => {
 });
 
 /* ---------- HUD (four corners) ---------- */
+// v97（analysis-v94-next.md E10）: 他施設が行き先のとき GUIDE.steps は
+// 出口までの歩数。矢印ピル側だけ「出口まで」と限定しチップは無限定で
+// 行き先までの距離と誤読できたため、チップにも限定を付ける。
+function guideChipDist() {
+  return GUIDE.steps > 2 ? '・' + (GUIDE.viaExit ? '出口まで' : '') + distWord(GUIDE.steps) : '';
+}
 function updateHUD() {
   const m = MAPS[P.map]; if (!m) return;
   $('area').textContent = (P.map === 'town' ? '日ノ本市' : PLACE_NAME[P.map]);
@@ -14749,7 +14785,7 @@ function updateHUD() {
     const runQ = e.st === 'active' ? incidentGiverQuest(inc) : null;
     $('qsub').textContent = incidentNextText(inc) +
       (runQ ? '・依頼 ' + questProg(runQ) + '/' + runQ.need : '') +
-      (GUIDE.steps > 2 ? '・' + distWord(GUIDE.steps) : '');
+      guideChipDist();
   } else if (q) { const st = questState(q), tgt = questTargetMap(q); qb.hidden = false; qb.className = 'q-' + st + (tgt && tgt !== P.map && P.map !== 'town' ? ' far' : '');
     if (qk) qk.textContent = '依頼';
     $('qtitle').textContent = '依頼「' + q.title + '」'; const gv = GIVER_OF_ROLE.get(q.from), who = gv ? gv.name + 'さん' : q.from;
@@ -14757,14 +14793,14 @@ function updateHUD() {
     const at = gv && gv.map !== P.map ? '（' + (gv.map === 'town' ? '街' : PLACE_SHORT[gv.map]) + '）' : '';
     $('qsub').textContent = (st === 'open' && q.place && P.map === q.place ? PLACE_NAME[q.place] + 'で調べる'
       : st === 'open' ? who + 'に話しかける' + at : st === 'ready' ? who + 'に報告する' + at : (q.place ? PLACE_NAME[q.place] : '街') + 'で調べる ' + questProg(q) + '/' + q.need + '（あと' + (q.need - questProg(q)) + '）')
-      + (GUIDE.steps > 2 ? '・' + distWord(GUIDE.steps) : ''); }
+      + guideChipDist(); }
   else if (GUIDE.set) { // v93候補 順1: 事件・依頼が無い間は調査中セットをチップに出す（矢印と同じ行き先）
     const cg = curSetGuide();
     if (cg && cg.set.id === GUIDE.set) { qb.hidden = false; qb.className = 'q-active' + (cg.it.k !== P.map && P.map !== 'town' ? ' far' : '');
       if (qk) qk.textContent = '調査中';
       $('qtitle').textContent = '調査セット「' + cg.set.title + '」';
       $('qsub').textContent = (cg.total - cg.left) + '/' + cg.total + '件（あと' + cg.left + '件）・' + PLACE_NAME[cg.it.k] + 'で調べる'
-        + (GUIDE.steps > 2 ? '・' + distWord(GUIDE.steps) : '');
+        + guideChipDist();
     } else qb.hidden = true;
   }
   else qb.hidden = true;
@@ -15128,7 +15164,7 @@ function boot() {
     out.maps = ids; // coverage, for selftest (array itself stays problem strings)
     return out;
   };
-  window.__rpg = { routeTo, continueRoute, nextSteps, closingText, zoneOf, spotOf, LINK_NG, LINKS, openItemCard, openCompany, hintFor, DECOMP_OF, S, SV, P, NPCS: () => NPCS, cur, getMap, walkToTile, doAction, interactTarget, saveNow, loadSave, questState, trackedQuest, QUESTS, ITEMS, ITEM, UI, GUIDE, DLG, dialogAdvance, setMap, openDecomp, loadStatus: st, COMPANY_TOTAL, LISTED_TOTAL, UNLISTED_TOTAL, UNLISTED_BY_SLUG, isUnlisted, TOTAL, pickOtherPlace, LOGOS, hasLogo, coGlyph, logosLoaded, logoStyleDone, ensureLogoStyle, spriteStats, lazySprites, refreshLogoMarks, assetsLoaded, assetsData,
+  window.__rpg = { routeTo, continueRoute, nextSteps, closingText, zoneOf, spotOf, LINK_NG, LINKS, openItemCard, openCompany, hintFor, DECOMP_OF, S, SV, P, NPCS: () => NPCS, cur, getMap, walkToTile, doAction, interactTarget, saveNow, loadSave, questState, trackedQuest, QUESTS, ITEMS, ITEM, UI, GUIDE, DLG, dialogAdvance, setMap, openDecomp, loadStatus: st, COMPANY_TOTAL, LISTED_TOTAL, UNLISTED_TOTAL, UNLISTED_BY_SLUG, isUnlisted, TOTAL, pickOtherPlace, pickNear, LOGOS, hasLogo, coGlyph, logosLoaded, logoStyleDone, ensureLogoStyle, spriteStats, lazySprites, refreshLogoMarks, assetsLoaded, assetsData,
     openTopic, openCompare, openQuiz, makeQuiz, openStats, toggleBM, bmList, coProfile, coIntroText, dexIcon, kindHint, questWhereText, questTargetMap, openDex, DEX, mapStruct,
     questFocus, questItemTier, questCoTier, questSort, questBadgeItem, questBadgeCo, questReturnDest, openSpotList,
     guestTutorialDue, tutorialSeenState, guestTutorialGate,
