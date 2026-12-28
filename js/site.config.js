@@ -14,7 +14,7 @@ YQ.config = {
 
   // 日ノ本市（β）の公開リンク。発行されたらここにURLを入れるだけで、
   // hinomoto.html の「ゲームをはじめる」ボタンが有効になる（空の間は「公開準備中」表示）。
-  gameUrl: "",
+  gameUrl: "https://yugenq.kigyo-hyakka.com/hinomoto-game.html",
 
   // グローバルナビゲーション（表示順）
   // children を持つ項目は、PC ではドロップダウン、スマートフォンでは下層リストとして表示される。
