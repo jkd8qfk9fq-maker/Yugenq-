@@ -10,7 +10,7 @@
 <meta property="og:description" content="いつもの夕方の街に、知らない日本がある。ものから企業を発見し、街の問題を知識で解決する学習ゲーム。">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%232A1A0A%27/%3E%3Ccircle cx=%2744%27 cy=%2720%27 r=%2710%27 fill=%27%23E37D25%27/%3E%3Crect x=%2710%27 y=%2734%27 width=%2744%27 height=%2720%27 fill=%27%23F7EBDC%27/%3E%3C/svg%3E">
-<title>日ノ本市 レトロRPG 版 v90</title>
+<title>日ノ本市 レトロRPG 版 v92</title>
 <style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
 :root{--ol:#311F05;--cream:#F7EBDC;--creamD:#E6D3B8;--or:#E37D25;--orL:#F29A45;--yl:#EFC75E;--gr:#3F8F6A;--dk:#2A1A0A;--ink:#311F05;--mute:#6B543A;--safeB:env(safe-area-inset-bottom,0px);--safeT:env(safe-area-inset-top,0px)}
@@ -926,6 +926,20 @@ body.pad-0{--padScale:.82}body.pad-1{--padScale:1}body.pad-2{--padScale:1.18}bod
 #abtn{transform:scale(var(--padScale));transform-origin:right bottom}
 #abtn.down{transform:scale(var(--padScale)) translateY(3px)}
 @media (max-height:640px){#dpad{transform:scale(calc(var(--padScale) * .86))}}
+
+/* v92-C: 390pxソフトキーボード可視域（シート下余白方式、analysis-v90-next §2.3）。
+   game.js が visualViewport から求めた --kb（キーボードに隠れる高さ）を #app に
+   設定している間だけ、シートとタイトル下部にその分の下余白を足して、入力欄と
+   その下の保存ボタンまでスクロールで届くようにする。--kb が無い間（キーボード
+   無し／innerHeight自体が縮むAndroid等）は従来の余白のまま。
+   #appの高さ・canvas・カメラ・コントローラ・ダイアログは動かさない。
+   max-height:560px のコンパクト余白（14px）は下のメディアクエリで維持する。 */
+#sheet{padding-bottom:calc(20px + var(--safeB) + var(--kb,0px))}
+#title .tin{padding-bottom:calc(30px + var(--safeB) + var(--kb,0px))}
+@media (max-height:560px){#title .tin{padding-bottom:calc(14px + var(--safeB) + var(--kb,0px))}}
+/* v92-C: v7 textarea 4系統は #sheet textarea の font:inherit 任せだったため、
+   iOSの自動ズーム回避に必要な16pxを明示で固定する（analysis-v90-next §0）。 */
+#sheet textarea#selfx,#sheet textarea#valtext,#sheet textarea#verbtext,#sheet textarea#cmptext{font-size:16px}
 </style>
 </head>
 <body>
@@ -969,8 +983,8 @@ body.pad-0{--padScale:.82}body.pad-1{--padScale:1}body.pad-2{--padScale:1.18}bod
   </div>
   <div id="fatal" hidden role="alert"><h2>うまく表示できませんでした</h2><p></p><code></code><button onclick="location.reload()" class="big">再読み込みする</button></div>
   <noscript><p style="color:#F7EBDC;padding:24px;line-height:1.8">このゲームにはJavaScriptが必要です。ブラウザの設定でJavaScriptを有効にして、再読み込みしてください。</p></noscript>
-  <!-- v52-C 容量表示: 約16.1MB は preview-v90-390.html 実測
-       16,084,155 bytes（16.1MB）に一致（v88で写真188枚448px WebP q70
+  <!-- v52-C 容量表示: 約16.1MB は preview-v92-390.html 実測
+       16,105,498 bytes（16.1MB）に一致（v88で写真188枚448px WebP q70
        ＋ロゴアトラス75%化）。統合担当は build 後の実ファイル
        サイズ/1,000,000 を小数1桁に丸めてこの数値だけ更新すること
        （verify.mjs が実サイズとの差0.6MB未満を検査する）。 -->
@@ -9618,6 +9632,44 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 
+/* v92-C: 390pxソフトキーボード可視域（シート下余白方式、analysis-v90-next §2.3）。
+   iOS Safari ではキーボードで visual viewport だけが縮み、シート下部（保存ボタン）が
+   キーボード裏に隠れうる。#app の高さや canvas は動かさず（resize() 経由で VIEW・
+   タイル倍率・pad位置が跳ねるため）、隠れる高さを CSS変数 --kb として #app に渡し、
+   style.css 側で #sheet / #title .tin の下余白に加算する。
+   innerHeight 自体が縮む環境（Android Chrome等）では kb≈0 となり二重余白にならない。
+   visualViewport が無い環境では何もしない（現行挙動のまま）。 */
+(function kbInset() {
+  const vv = window.visualViewport;
+  if (!vv || !vv.addEventListener) return;
+  const app = $('app');
+  if (!app) return;
+  let raf = 0, wantScroll = false;
+  function apply(scroll) {
+    /* ピンチズームでも vv.height は縮むが、それはキーボードではないので対象外 */
+    const kb = vv.scale > 1.01 ? 0 : Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    if (kb > 80) app.style.setProperty('--kb', Math.round(kb) + 'px');
+    else app.style.removeProperty('--kb');
+    if (!scroll || vv.scale > 1.01) return;
+    /* フォーカス中の入力欄が可視域外のときだけ寄せる。要素は判定時点で読み直す
+       （検索の再描画・再フォーカスで再生成された面では新しい要素が対象になる）。
+       getBoundingClientRect は visual viewport 基準なので可視域は 0〜vv.height。 */
+    const el = document.activeElement;
+    if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') || !app.contains(el)) return;
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && (r.bottom > vv.height || r.top < 0)) {
+      try { el.scrollIntoView({ block: 'nearest' }); } catch (_) { }
+    }
+  }
+  function schedule(scroll) {
+    wantScroll = wantScroll || scroll;
+    if (raf) return;
+    raf = requestAnimationFrame(() => { raf = 0; const s = wantScroll; wantScroll = false; apply(s); });
+  }
+  vv.addEventListener('resize', () => schedule(true), { passive: true });
+  vv.addEventListener('scroll', () => schedule(false), { passive: true });
+})();
+
 /* ---------- maps: build + prerender ---------- */
 const MAPS = {};
 function itemsOf(place) { return ITEMS.filter(it => it.k === place); }
@@ -11161,7 +11213,8 @@ function enterPlace(place) {
   fadeSwap(() => { const vs = ext('visits', {}); vs[place] = (typeof vs[place] === 'number' ? vs[place] : 0) + 1; const m = getMap(place); setMap(place, m.spawn.x, m.spawn.y, m.spawn.d);
     const changed = incidentList().find(x => x.area === place && incidentState(x.id).st === 'solved' && !INC_CHANGE_SEEN.has(x.id));
     if (changed) INC_CHANGE_SEEN.add(changed.id);
-    if (!S.flags['enter_' + place]) { S.flags['enter_' + place] = true; save(); toast('<b>' + PLACE_ICON[place] + ' ' + esc(m.name) + '</b><br>' + esc(AREA_THEME[place] || '') + '<br>「！」の棚を調べると、ものと会社が図鑑に入ります。', 3400); }
+    if (!S.flags['enter_' + place]) toastImportant('<b>' + PLACE_ICON[place] + ' ' + esc(m.name) + '</b><br>' + esc(AREA_THEME[place] || '') + '<br>「！」の棚を調べると、ものと会社が図鑑に入ります。', 3400,
+      () => { S.flags['enter_' + place] = true; save(); }, 'enter_' + place);
     else if (changed) toast('<b>' + PLACE_ICON[place] + ' ' + esc(m.name) + '</b><br><small>' + esc(incidentChangeText(changed)) + '</small>', 3000);
     else toast('<b>' + PLACE_ICON[place] + ' ' + esc(m.name) + '</b>', 1400); }, doorSfx(place, false));
 }
@@ -11201,7 +11254,7 @@ function logShownPage(pg) {
     v.backlog = v.backlog.slice(-60);
   } catch (_) { /* バックログ記録で会話を止めない */ }
 }
-function say(pages) { pages = (pages || []).filter(pg => pg && typeof pg.t === 'string').flatMap(splitPage); if (!pages.length) return Promise.resolve(false); markShown(); $('toast').classList.remove('show');
+function say(pages) { pages = (pages || []).filter(pg => pg && typeof pg.t === 'string').flatMap(splitPage); if (!pages.length) return Promise.resolve(false); markShown(); hideToast();
   // v52-C: v51で会話中は下のシート/タイトルをポインタ遮断したが、入力欄に
   // 焦点が残っているとキーボードではそのまま編集できた（読み込み確認中に
   // 貼り替えた文字列と捕捉済みデータ、削除確認中に書き換えたPINの食い違い）。
@@ -11316,7 +11369,16 @@ async function offerQuest(p, q) {
     // 依頼は受注済みで、話しかけ直せば報告できる）。
     if (questMet(q)) { const v2 = await say([{ who: p.id, t: 'おや、もう調べてあるじゃないか！ 話を聞かせてくれるかい。' }]); if (v2 === false) return; return reportQuests(p, [q]); }
     toast('<small>依頼を受けた</small><b>' + esc(q.title) + '</b><br>' + esc(condText(q)) + '<br><small>' + esc(offerWhere(q)) + '（あと' + (q.need - questProg(q)) + '件）</small>', 3200);
-    if (!S.flags.firstQuestTip) { S.flags.firstQuestTip = true; save(); setTimeout(() => toast('<b>依頼と事件</b><br>オレンジの矢印が行き先を指しています。調べたら、依頼した人へ報告してね。報告すると、次の依頼が開きます。', 4200), 3100); }
+    /* v91 D1+D2: the tip is consumed only when it actually shows
+       (toastImportant onShow). A player already well into the game —
+       e.g. quests co-accepted via incidents before this fix, which never
+       fired the tip — is marked silently instead of being taught basics
+       late (same threshold as firstTipOnce). */
+    if (!S.flags.firstQuestTip) {
+      if (S.found.length >= 15 || S.reported.size >= 3) { S.flags.firstQuestTip = true; save(); }
+      else setTimeout(() => { if (!S.flags.firstQuestTip) toastImportant('<b>依頼と事件</b><br>オレンジの矢印が行き先を指しています。調べたら、依頼した人へ報告してね。報告すると、次の依頼が開きます。', 4200,
+        () => { S.flags.firstQuestTip = true; save(); }, 'firstQuestTip'); }, 3100);
+    }
   }
 }
 async function reportQuests(p, qs) {
@@ -11404,12 +11466,15 @@ function discover(id, sp) {
     if (prog > 0 && prog % 10 === 0 && remain >= 10) {
       const flag = 'questMile10_' + tq87.qid + '_' + prog;
       if (!S.flags[flag]) {
-        S.flags[flag] = true; save();
         const place = tq87.place || it.k;
-        const shelfLeft = DATA[place].items.length - placeFound(place);
+        /* v91 D3: placeLeft is the whole facility's remainder, not one
+           shelf's — the wording says so. D1: flag consumed on show only,
+           queued behind e.g. a set-complete toast from the same discovery. */
+        const placeLeft = DATA[place].items.length - placeFound(place);
         const html = '依頼『' + esc(tq87.title) + '』、あと ' + remain + ' 件。' +
-          esc(PLACE_NAME[place]) + 'の棚はまだ ' + shelfLeft + ' 件あります';
-        setTimeout(() => toast(html, 4200), 350);
+          esc(PLACE_NAME[place]) + 'では、まだ調べていないものが ' + placeLeft + ' 件あります';
+        setTimeout(() => { if (!S.flags[flag]) toastImportant(html, 4200,
+          () => { S.flags[flag] = true; save(); }, flag); }, 350);
       }
     }
   }
@@ -11646,7 +11711,7 @@ function openOrBack(kind, openFn) { // e.g. incident → list: back if we came f
   return openFn();
 }
 function openSheet(id, html, opt = {}) {
-  markShown(); $('toast').classList.remove('show');
+  markShown(); hideToast();
   const el = $('sheet');
   const sheetOpen = UI.stack.length && UI.stack[UI.stack.length - 1].id === 'sheet' && !el.hidden && SHEET_CUR;
   if (!sheetOpen && document.activeElement && document.activeElement !== document.body) _sheetReturnFocus = document.activeElement;
@@ -12248,9 +12313,12 @@ function bindCo(el) {
    basics they already use. Full text stays in menu 使い方を見る (9 steps). */
 function firstTipOnce(flag, html, ms) {
   if (!S.flags || S.flags[flag]) return false;
-  S.flags[flag] = true; save();
-  if (S.found.length >= 15 || S.reported.size >= 3) return false;
-  setTimeout(() => toast(html, ms || 4200), 350);
+  if (S.found.length >= 15 || S.reported.size >= 3) { S.flags[flag] = true; save(); return false; }
+  /* v91 D1: consume the flag only when the tip actually appears;
+     toastImportant queues it behind any toast already showing and
+     dedupes by flag while it waits. */
+  setTimeout(() => { if (!S.flags[flag]) toastImportant(html, ms || 4200,
+    () => { S.flags[flag] = true; save(); }, flag); }, 350);
   return true;
 }
 function openItemCard(id, o = {}) {
@@ -12480,7 +12548,7 @@ function openDecomp(k) {
     // leader line: from the exact part point to the label's near edge (image px space)
     const ex = (right ? lx + 6 : lx - 6) / 100 * A.w, ey = (ty + 3.2) / 100 * A.h;
     el.querySelector('#pline').innerHTML = '<line x1="' + PX(p) + '" y1="' + PY(p) + '" x2="' + ex + '" y2="' + ey + '" stroke="#311F05" stroke-width="9"/><line x1="' + PX(p) + '" y1="' + PY(p) + '" x2="' + ex + '" y2="' + ey + '" stroke="#F7EBDC" stroke-width="4"/><circle cx="' + PX(p) + '" cy="' + PY(p) + '" r="9" fill="#F7EBDC" stroke="#311F05" stroke-width="5"/>';
-    if (!seen.has(id)) { seen.add(id); S.parts[k] = [...seen]; save(); sfx('part'); buzz(10); el.querySelectorAll('[data-p="' + id + '"]').forEach(b => b.classList.add('seen')); el.querySelector('#dpn').textContent = seen.size + ' / ' + D.parts.length; el.querySelector('.dprog i').style.width = (seen.size / D.parts.length * 100) + '%'; if (seen.size === D.parts.length) toast('<b>' + esc(D.title) + 'の部品をすべて調べた！</b>', 2400); }
+    if (!seen.has(id)) { seen.add(id); S.parts[k] = [...seen]; save(); sfx('part'); buzz(10); el.querySelectorAll('[data-p="' + id + '"]').forEach(b => b.classList.add('seen')); el.querySelector('#dpn').textContent = seen.size + ' / ' + D.parts.length; el.querySelector('.dprog i').style.width = (seen.size / D.parts.length * 100) + '%'; if (seen.size === D.parts.length) toastImportant('<b>' + esc(D.title) + 'の部品をすべて調べた！</b>', 2400, null, 'decompDone_' + k); }
     // v41: 完成品側の対応位置（マーカー＋位置文）
     const fp = (typeof FIN_POS !== 'undefined' && FIN_POS[k] && FIN_POS[k][p.id]) || null;
     const fm = el.querySelector('#finmark'), fpos = el.querySelector('#finpos');
@@ -13407,6 +13475,11 @@ function acceptIncident(id) {
       S.accepted.add(coQ.qid);
       const marks = ext('questMark', {}); if (typeof marks[coQ.qid] !== 'number') marks[coQ.qid] = S.found.length;
       S.tracked = coQ.qid;
+      /* v91 D2: co-accepting via an incident counts as having met the
+         quest system (the slip/sheet explain it), so the first-quest tip
+         must not fire late on a later direct accept. saveIncidentState
+         below persists the flag. */
+      if (S.flags) S.flags.firstQuestTip = true;
     }
     // the incident is the main line once accepted: if the tracked quest is
     // this giver's, guidance/HUD lead with the incident and show the quest
@@ -13929,7 +14002,7 @@ mergeInto = function (other) { _mergeIntoCore(other); mergeExtraFrom(other); };
 
 
 /* ---------- menu / settings ---------- */
-/* v72: build version from the document title (shell.html v90),
+/* v72: build version from the document title (shell.html v92),
    shown in the menu and このゲームについて so the player can tell
    whether the phone is running the latest build or a cached one. */
 function gameVersion() { return (document.title.match(/版\s*(v[0-9]+[a-z]*)/) || [])[1] || ''; }
@@ -13987,7 +14060,7 @@ function openMenu() {
 function openAbout() {
   const checked = (LINKS.checkedAt || '').slice(0, 10);
   // v21: the build version is already in the document title (shell.html
-  // v90); show it here so a player can identify what they are
+  // v92); show it here so a player can identify what they are
   // running. If the placeholder was never substituted, show nothing
   // rather than a made-up version.
   const ver = gameVersion();
@@ -14622,8 +14695,74 @@ function closingText(m) {
   const sp = closingSet(m); if (!sp) return 'すべて調べた';
   return spotShort(sp) + ' ' + sp.items.filter(id => S.foundSet.has(id)).length + '/' + sp.items.length;
 }
-let toastT = null;
-function toast(html, ms = 2400) { const t = $('toast'); t.innerHTML = html; t.classList.add('show'); clearTimeout(toastT); const len = t.textContent.length; toastT = setTimeout(() => t.classList.remove('show'), Math.max(ms, Math.min(6000, len * 110))); }
+/* v91 (analysis-v90-next.md D1): toast is a single slot, so a one-time
+   notice (firstTipOnce / questMile10 / firstQuestTip / enter_<place>)
+   could be overwritten before it was read while its flag was already
+   consumed. Important notices now go through toastImportant(): they
+   queue behind whatever is showing (same shape as notice's _noticeQ),
+   their onShow (flag consumption) runs only when they actually appear,
+   and a normal toast interrupting one re-queues it at the front for its
+   remaining time instead of erasing it. Normal-vs-normal toasts keep the
+   old overwrite behaviour; a normal toast that overwrites another while
+   an important one waits does not extend the wait. */
+let toastT = null, _toastCur = null;
+const _toastQ = [];
+function _showToast(item) {
+  _toastCur = item;
+  /* The title screen hides #toast (body.titleopen): wait there instead
+     of spending the display time (and the flag) invisibly. */
+  if (item.important && typeof document !== 'undefined' && document.body &&
+      document.body.classList.contains('titleopen')) {
+    item.waiting = true;
+    clearTimeout(toastT); toastT = setTimeout(() => _showToast(item), 600);
+    return;
+  }
+  item.waiting = false;
+  const t = $('toast'); t.innerHTML = item.html; t.classList.add('show');
+  const dur = item.dur != null ? item.dur
+    : Math.max(item.ms || 2400, Math.min(6000, t.textContent.length * 110));
+  item.expiresAt = Date.now() + dur;
+  if (item.onShow) { const f = item.onShow; item.onShow = null; try { f(); } catch (_) { } }
+  clearTimeout(toastT); toastT = setTimeout(_toastNext, dur);
+}
+function _toastNext() {
+  _toastCur = null;
+  const next = _toastQ.shift();
+  if (next) { _showToast(next); return; }
+  $('toast').classList.remove('show');
+}
+function toast(html, ms = 2400) {
+  const cur = _toastCur;
+  if (cur && cur.important) {
+    if (cur.waiting) _toastQ.unshift(cur);
+    else {
+      const remain = cur.expiresAt - Date.now();
+      if (remain > 800) { cur.dur = remain; _toastQ.unshift(cur); }
+    }
+  } else if (cur && _toastQ.length) {
+    _showToast({ html, dur: Math.max(250, cur.expiresAt - Date.now()) });
+    return;
+  }
+  _showToast({ html, ms });
+}
+function toastImportant(html, ms, onShow, key) {
+  if (key && ((_toastCur && _toastCur.key === key) || _toastQ.some(q => q.key === key))) return false;
+  const item = { html, ms: ms || 4200, important: true, onShow, key };
+  if (_toastCur) { _toastQ.push(item); return true; }
+  _showToast(item); return true;
+}
+/* Sheet/dialog opening hides a stale normal toast (and frees the slot so
+   a queued important notice is not delayed behind a hidden one), but an
+   important notice stays up: its display time must not be spent hidden. */
+function hideToast() {
+  try {
+    if (_toastCur && _toastCur.important) return;
+    clearTimeout(toastT); _toastCur = null;
+    const next = _toastQ.shift();
+    if (next) { _showToast(next); return; }
+  } catch (_) { /* called before the toast state above is initialised */ }
+  $('toast').classList.remove('show');
+}
 const _noticeQ = [];
 function showNotice(msg) { if (!document.body) return; const n = $('notice'); if (!n) return;
   if (!n.hidden) { _noticeQ.push(msg); return; }
@@ -14898,6 +15037,8 @@ function boot() {
     exportSave, parseImport, mergeInto, mergeExtraFrom, betaMark, betaSummary, reportQuests, iconKind, iconURL, openMenu, openAbout, openReportSummary,
     sheetBack, sheetDepth: () => SHEET_HIST.length, findPath, distWord, distText, dirWord, routeSteps, routeDistText,
     placeDoorTile, exitTiles, decompOf, decompSeenCount, questOrdered, showNotice, showTitle,
+    toast, toastImportant, toastState: () => ({ cur: _toastCur ? (_toastCur.key || null) : null,
+      important: !!(_toastCur && _toastCur.important), queued: _toastQ.map(q => q.key || null) }),
     openShelfCompanies, shelfCompanies, minimapLabelLayout, minimapRect, sanitize };
 }
 try { boot(); } catch (e) { console.error(e); fatal(e); }
@@ -15446,9 +15587,14 @@ const V7LEARN = (() => {
   let reviewPostponed = [];
   function openReview() {
     const due = dueReviews(), left = sessionLeft();
+    // v91候補（analysis-v90-next.md §2.1）: 期限の総数はここ（復習シートの
+    // lead）にだけ残す。recap・掲示板は「今日は最大N問」の今日の分だけを
+    // 出し、期限の生数を出さない。出題順は古い順ではないため、順序を
+    // 含意する文言は使わない。間隔・1日5問上限・出題順は不変。
+    const dueTotal = due.length ? '期限のものは全部で' + due.length + '件。今日は最大5問だけです。' : '';
     if (!due.length || !left) {
       const html = '<header class="sh"><span>🔁 思い出す練習</span><button class="x" data-close aria-label="閉じる">とじる</button></header>' +
-        '<p class="lead">' + (!due.length ? nextReviewText() : '今日の分はここまでです（1日に最大5問）。また別の日に、少しだけ思い出しましょう。') + '</p>' +
+        '<p class="lead">' + (!due.length ? nextReviewText() : dueTotal + '今日の分はここまでです。また別の日に、少しだけ思い出しましょう。') + '</p>' +
         '<p class="note">間を空けて思い出す練習です。答えられなくても罰はなく、説明を読んで、もう一度見に行けます。</p><button class="big ok" data-close>もどる</button>';
       return openSheet('review', html);
     }
@@ -15456,7 +15602,7 @@ const V7LEARN = (() => {
     if (!pick) { reviewPostponed = []; pick = due[0]; } // 全問後回しにしたら先頭へ戻る
     const Q = reviewQuestion(pick), it = ITEM.get(Q.id);
     const html = '<header class="sh"><span>🔁 思い出す練習</span><button class="x" data-close aria-label="閉じる">とじる</button></header>' +
-      '<p class="lead">前に見つけたものを、少し間を空けて思い出します（あと' + Math.min(left, due.length) + '問まで。やめても大丈夫です）。</p>' +
+      '<p class="lead">前に見つけたものを、少し間を空けて思い出します。' + dueTotal + '（あと' + Math.min(left, due.length) + '問まで。やめても大丈夫です）。</p>' +
       '<div class="quiz"><p class="qq">' + esc7(Q.q) + '</p>' + Q.opts.map((o, i) => '<button class="qa" data-a="' + i + '">' + esc7(o.t) + '</button>').join('') + '<p class="qf" hidden></p></div>' +
       (due.length > 1 ? '<button class="sub" data-postpone>この問題は後回しにする</button>' : '') +
       '<button class="sub" data-skip>今回はやめる</button><button class="big" data-next hidden>次の問題</button><button class="big ok" data-close>もどる</button>';
@@ -15662,21 +15808,84 @@ const V7LEARN = (() => {
     { id: 'set-care', title: '暮らしを守るもの', re: /AED|消火|防災|介護|衛生用品|救急|安全標識|医療機器/, ex: /模型|案内板|卸売|原薬|研究|カテーテル|コンタクト/ }
   ].map(s => ({ ...s, items: setItems(s.re, 8, s.place, s.ex).map(it => it.id) })).filter(s => s.items.length >= 4);
   function setProgress(s) { return { found: s.items.filter(id => S.foundSet.has(id)).length, total: s.items.length }; }
+  /* v92候補 (analysis-v90-next.md §2.2): 生成型調査セット（施設×大分類）。
+     固定6種が終わる中盤以降も目的が補充されるよう、既存ものだけから
+     機械的に導出する。新規企業・新規数値は作らない。大分類は業種名からの
+     表示上の分類（zones.js IND_FAMILY の順序をここに写し、indexを安定させる。
+     サービス=index9 は nextSteps の除外と統一して対象外）。
+     同一性は提示順位から独立: IDは gen-<place>-<大分類index>、対象は
+     セル（8件以上のみ）の全ものから id順の等間隔抽出で固定した8件で、
+     発見状態では変わらない。状態は既存 sets.cur/done の容器のみ
+     （生成44種＋固定6種=50種、done上限256内）。 */
+  const GEN_FAMS = ['電気・電子', '機械・道具', '素材・化学', '交通・物流', '金融・住宅', '情報・通信', '食品・飲料', '生活・医療', '建設・工事', 'サービス'];
+  const GEN_SETS = (() => {
+    const cells = new Map();
+    for (const it of ITEMS) { const fam = indFamily(it.meta.ind); if (fam === 'サービス') continue;
+      const key = it.k + '|' + fam; if (!cells.has(key)) cells.set(key, []); cells.get(key).push(it); }
+    const out = [];
+    for (const place of PLACES) GEN_FAMS.forEach((fam, famIdx) => { if (fam === 'サービス') return;
+      const cell = (cells.get(place + '|' + fam) || []).slice().sort((a, b) => a.id.localeCompare(b.id));
+      if (cell.length < 8) return; // 8件未満のセルは完成が軽すぎるためセット化しない
+      out.push({ id: 'gen-' + place + '-' + famIdx, title: (PLACE_NAME[place] || place) + 'の' + fam,
+        gen: true, place, fam, famIdx, cell: cell.map(x => x.id),
+        items: Array.from({ length: 8 }, (_, i) => cell[Math.floor(i * cell.length / 8)].id) }); });
+    return out;
+  })();
+  const cellRate = s => s.cell.length ? s.cell.filter(id => S.foundSet.has(id)).length / s.cell.length : 1;
+  const genTie = (a, b) => PLACES.indexOf(a.place) - PLACES.indexOf(b.place) || a.famIdx - b.famIdx;
+  function setById(id) { return SETS.find(x => x.id === id) || GEN_SETS.find(x => x.id === id) || null; }
+  /* 提示は最大3件・決定的: 調査中（cur）先頭→進行中（1〜7件）で進捗率の
+     高い順→未着手でセルの発見率が低い順（同率は place・大分類index順）。
+     時間依存ローテーションはしない。完了済みは提示しない（全件発見時は
+     生成提示が消え、固定6セット・掲示板・依頼導線は不変）。 */
+  function presentedGenSets() {
+    const v = st();
+    const cand = GEN_SETS.map(s => ({ s, p: setProgress(s) })).filter(o => o.p.found < o.p.total);
+    const cur = cand.find(o => o.s.id === v.sets.cur), rest = cand.filter(o => o !== cur);
+    const prog = rest.filter(o => o.p.found > 0)
+      .sort((a, b) => b.p.found / b.p.total - a.p.found / a.p.total || genTie(a.s, b.s));
+    const fresh = rest.filter(o => o.p.found === 0)
+      .sort((a, b) => cellRate(a.s) - cellRate(b.s) || genTie(a.s, b.s));
+    return (cur ? [cur] : []).concat(prog, fresh).slice(0, 3).map(o => o.s);
+  }
+  /* 掲示板のセットスレッド用（行は増やさず先頭1件）: cur があればそれ
+     （cur の実効化＝D6）、無ければ固定・生成を通して上記選定の先頭。
+     固定セットにはセルが無いため、未着手は生成（セル発見率低順）を先にし、
+     固定の未着手は最後に SETS 順で出す（set-cool の居座りを避ける）。 */
+  function boardSetPick() {
+    const v = st();
+    const all = SETS.concat(GEN_SETS).map(s => ({ x: s, p: setProgress(s) })).filter(o => o.p.found < o.p.total);
+    const cur = all.find(o => o.x.id === v.sets.cur); if (cur) return cur;
+    const prog = all.filter(o => o.p.found > 0).sort((a, b) =>
+      b.p.found / b.p.total - a.p.found / a.p.total || (a.x.gen ? 1 : 0) - (b.x.gen ? 1 : 0) ||
+      (a.x.gen && b.x.gen ? genTie(a.x, b.x) : a.x.id.localeCompare(b.x.id)));
+    if (prog.length) return prog[0];
+    const freshGen = all.filter(o => o.x.gen).sort((a, b) => cellRate(a.x) - cellRate(b.x) || genTie(a.x, b.x));
+    if (freshGen.length) return freshGen[0];
+    return all.find(o => !o.x.gen) || null;
+  }
   function openSets(id) {
     const v = st();
     if (!id) {
-      const rows = SETS.map(s => { const p = setProgress(s);
-        return '<button class="crow" data-set="' + s.id + '"><b>' + esc7(s.title) + '</b><small>' + p.found + ' / ' + p.total + '件' + (v.sets.cur === s.id && p.found < p.total ? '・調査中' : '') + (v.sets.done[s.id] || p.found === p.total ? '・そろいました' : '') + '</small></button>'; }).join('');
+      const row = s => { const p = setProgress(s);
+        return '<button class="crow" data-set="' + s.id + '"><b>' + esc7(s.title) + '</b><small>' + p.found + ' / ' + p.total + '件' + (v.sets.cur === s.id && p.found < p.total ? '・調査中' : '') + (v.sets.done[s.id] || p.found === p.total ? '・そろいました' : '') + '</small></button>'; };
+      const gen = presentedGenSets();
       const el = openSheet('sets', '<header class="sh"><span>🔎 小さな調査セット</span><button class="x" data-close aria-label="閉じる">とじる</button></header>' +
-        '<p class="lead">完成できる小さなまとまりです。いつでも変更・放棄でき、罰はありません。</p><div class="clist">' + rows + '</div><button class="big ok" data-close>もどる</button>');
+        '<p class="lead">完成できる小さなまとまりです。いつでも変更・放棄でき、罰はありません。</p><div class="clist">' + SETS.map(row).join('') + '</div>' +
+        (gen.length ? '<h3>施設×大分類</h3><p class="lead">施設と業種の大分類（表示上の分類）で分けたまとまりです。</p><div class="clist">' + gen.map(row).join('') + '</div>' : '') +
+        '<button class="big ok" data-close>もどる</button>');
       el.querySelectorAll('[data-set]').forEach(b => b.onclick = () => openSets(b.dataset.set));
       return el;
     }
-    const s = SETS.find(x => x.id === id), p = setProgress(s);
+    // 提示3件に入っていない生成IDでも解決できる（cur・戻る・合流直後）。
+    // 未知IDは一覧へ戻す（従来は setProgress(undefined) で例外だった）。
+    const s = setById(id); if (!s) return openSets();
+    const p = setProgress(s);
     const rows = s.items.map(iid => { const it = ITEM.get(iid), f = S.foundSet.has(iid), sp = spotOf(iid);
       return '<button class="crow" data-item="' + iid + '"><b>' + (f ? esc7(it.n) : '？？？') + '</b><small>' + PLACE_ICON[it.k] + ' ' + esc7(f ? PLACE_NAME[it.k] + '・' + spotShort(sp) : safeLabel(PLACE_NAME[it.k] + '・' + spotShort(sp), it) + '・' + indFamily(it.meta.ind)) + (f ? '' : '　▶ 棚へ歩く') + '</small></button>'; }).join('');
     const el = openSheet('set', '<header class="sh"><span>🔎 ' + esc7(s.title) + '</span><button class="x" data-close aria-label="閉じる">とじる</button></header>' +
-      '<p class="lead">' + p.found + ' / ' + p.total + '件。まだのものは、棚と業種の手がかりだけ出します。</p><div class="clist">' + rows + '</div>' +
+      '<p class="lead">' + p.found + ' / ' + p.total + '件。まだのものは、棚と業種の手がかりだけ出します。' +
+      (s.gen ? '大分類「' + esc7(s.fam) + '」は、業種名からの表示上の分類です。' : '') + '</p><div class="clist">' + rows + '</div>' +
       // v33-B: そろったセットを再び「調査する」にでき、完了後の導線が
       // 無かった。完了済みではほかのセット一覧へ戻す（未完了は従来どおり）。
       '<button class="big" data-cur>' + (p.found === p.total ? 'ほかのセットを見る' : v.sets.cur === id ? '調査をやめる' : 'このセットを調査する') + '</button><button class="big ok" data-close>もどる</button>', { key: id });
@@ -15687,14 +15896,20 @@ const V7LEARN = (() => {
   }
   function checkSetComplete() {
     const v = st();
-    for (const s of SETS) if (!v.sets.done[s.id] && setProgress(s).found === s.items.length) {
+    // 生成44種も毎発見時に判定する（8件×50種の走査は軽い）。完了トーストは
+    // cur のときだけ（従来どおり）。v91 の toastImportant（game.js 公開）が
+    // あればキューに寄せ、区切り通知等に上書きされて消えないようにする
+    // （done 記録で再発火しないため onShow 消費は不要、key で重複だけ防ぐ）。
+    for (const s of SETS.concat(GEN_SETS)) if (!v.sets.done[s.id] && setProgress(s).found === s.items.length) {
       v.sets.done[s.id] = Date.now();
       if (v.sets.cur === s.id) { v.sets.cur = null; // v33-B: 完了した調査中表示を残さない
-        toast('<b>調査セット「' + esc7(s.title) + '」がそろいました。</b><br><small>七海「小さな輪が閉じたね。ほかのセットも、図鑑から選べるよ。」</small>', 3600); }
+        const html = '<b>調査セット「' + esc7(s.title) + '」がそろいました。</b><br><small>七海「小さな輪が閉じたね。ほかのセットも、図鑑から選べるよ。」</small>';
+        if (typeof toastImportant === 'function') toastImportant(html, 3600, null, 'setDone_' + s.id);
+        else toast(html, 3600); }
       save();
     }
   }
-  return { shuf7, openSelfRecords, registerReview, backfillReview, dueReviews, sessionLeft, reviewQuestion, answerReview, openReview, openSelfExplain, VALUES, openValues, VERBS, openCareerVerbs, SETS, setProgress, openSets, checkSetComplete };
+  return { shuf7, openSelfRecords, registerReview, backfillReview, dueReviews, sessionLeft, reviewQuestion, answerReview, openReview, openSelfExplain, VALUES, openValues, VERBS, openCareerVerbs, SETS, GEN_SETS, setById, presentedGenSets, boardSetPick, setProgress, openSets, checkSetComplete };
 })();
 
 /* ================= 全企業反映（現行3,720社の到達完成） ================= */
@@ -16347,6 +16562,23 @@ const V7CO = (() => {
       !!(first && incidentState(first.id).st === 'solved');
   };
   const boardTitle = () => st().finale ? '時計塔の掲示板' : '調査の手がかり';
+  /* v92候補 D4 (analysis-v90-next.md §3): 掲示板の解禁が無通知だった
+     （メニュー内にボタンが増えるだけ）。解禁遷移を1回だけ知らせる。
+     v91 の toastImportant キューに寄せ、フラグ消費は表示できたとき
+     （onShow）だけ。新規状態は flags の真偽値のみ。既に解禁済みの
+     既存セーブは初期化時に無言で既読化し、遡及通知しない（下の初期化）。
+     判定は updateHUD から呼ぶ（発見30件・報告4件・事件解決・終章の
+     どの遷移でも次回HUD更新で拾う。既読後は即 return）。 */
+  let _boardNoticeQueued = false, _boardBaselineDone = false;
+  function maybeBoardUnlockNotice() {
+    if (!_boardBaselineDone || _boardNoticeQueued || S.flags.boardOpenNotified || !boardOpenable()) return;
+    _boardNoticeQueued = true;
+    const html = '<b>📌 ' + boardTitle() + 'が開きました</b><br><small>メニューの「' + boardTitle() +
+      '」に、まだ調べていない施設・再訪・思い出す練習の手がかりがあります。</small>';
+    const consume = () => { S.flags.boardOpenNotified = true; save(); };
+    if (typeof toastImportant === 'function') toastImportant(html, 4200, consume, 'boardOpen');
+    else { toast(html, 4200); consume(); }
+  }
   // 依頼外5施設（駅・オフィスビル・広場・学校・港）のうち発見率が最も低い施設。
   // 状態は持たず毎回導出する（セーブ追加なし）。同率は PLACES 順で決定的に選ぶ。
   function leastFoundPlace() {
@@ -16400,16 +16632,19 @@ const V7CO = (() => {
     if (pairs.length) { const v = st(), i = (v.boardCmp || 0) % pairs.length, [ind, slugs] = pairs[i], off = (v.boardCmp || 0) % slugs.length, two = [slugs[off], slugs[(off + 1) % slugs.length]];
       out.push({ kind: '比較', t: '業種「' + ind + '」で見つけた2社を並べる：' + two.map(x => COMPANIES.get(x).name).join('・'),
         sub: 'どちらが良いかは決めません。事業の文と、カードだけでは分からないことを見ます。', go: () => { v.boardCmp = i + 1; save(); openCompare(two); } }); }
-    // 思い出す
-    const due = V7LEARN.dueReviews().length;
-    out.push(due && V7LEARN.sessionLeft() ? { kind: '思い出す', t: '前に見つけたもののうち、思い出す頃のものが ' + due + '件', sub: '1日に最大5問。答えられなくても、カードへ戻れます。', go: () => V7LEARN.openReview() }
-      : due ? { kind: '思い出す', t: '思い出す頃のものが ' + due + '件あります（今日の分は終わりました）', sub: '明日、少しだけ思い出しましょう。間を空けることも練習のうちです。', go: null }
+    // 思い出す（v91候補 §2.1）: 期限の生数は出さず「今日の分」だけを出す。
+    // 今日の枠を使い切った日は件数を出さない。期限の総数は openReview の
+    // lead にだけ残す。出題順を含意する文言は使わない。
+    const due = V7LEARN.dueReviews().length, dueLeft = V7LEARN.sessionLeft();
+    out.push(due && dueLeft ? { kind: '思い出す', t: '思い出す練習が、今日は最大' + Math.min(dueLeft, due) + '問あります', sub: '前に見つけたものを、少し間を空けて思い出します。答えられなくても、カードへ戻れます。', go: () => V7LEARN.openReview() }
+      : due ? { kind: '思い出す', t: '思い出す練習は、今日の分は終わりました', sub: '明日、少しだけ思い出しましょう。間を空けることも練習のうちです。', go: null }
       : { kind: '思い出す', t: 'いま思い出す頃のものはありません', sub: '新しいものを見つけると、少し間を空けてここへ戻ってきます。', go: null });
-    // 調査セット（未完成のうち、進んでいるもの）
-    const set = V7LEARN.SETS.map(x => ({ x, p: V7LEARN.setProgress(x) })).filter(o => o.p.found > 0 && o.p.found < o.p.total)
-      .sort((a, b) => (b.p.found / b.p.total) - (a.p.found / a.p.total) || a.x.id.localeCompare(b.x.id))[0]
-      || V7LEARN.SETS.map(x => ({ x, p: V7LEARN.setProgress(x) })).find(o => o.p.found < o.p.total);
-    if (set) out.push({ kind: '調査セット', t: '「' + set.x.title + '」' + set.p.found + ' / ' + set.p.total + '件', sub: 'まだのものは、棚と業種の手がかりだけ出ます。', go: () => V7LEARN.openSets(set.x.id) });
+    // 調査セット（v92候補 §2.2: 行は増やさず、cur優先で固定・生成を通した
+    // 先頭1件だけ。選定は V7LEARN.boardSetPick）
+    const set = V7LEARN.boardSetPick();
+    if (set) out.push({ kind: '調査セット', t: '「' + set.x.title + '」' + set.p.found + ' / ' + set.p.total + '件',
+      sub: (set.x.gen ? '施設×大分類（表示上の分類）のまとまりです。' : '') + 'まだのものは、棚と業種の手がかりだけ出ます。',
+      go: () => V7LEARN.openSets(set.x.id) });
     // 価値観: 前の選択を今の考えで見返す
     const recorded = V7LEARN.VALUES.filter(t => st().values[t.id]);
     if (recorded.length) { const v = st(), val = recorded[(v.boardVal || 0) % recorded.length];
@@ -16581,7 +16816,58 @@ const V7CO = (() => {
      閉じても報告と次の依頼解放は一切変わらない。問題の生成だけ
      reviewQuestion を流用し、回答記録は extra.v7.reportRecall に新設する
      （既存復習の1日5問枠・seen・stage・期限・メダル進捗は不変）。
-     集計（件数・正答率）は表示しない。 */
+     集計（件数・正答率）は表示しない。
+     v91候補（analysis-v90-next.md §2.1）: 正解時のみ、同じ大分類の
+     未発見ものがある棚への歩行ボタンを1つ足す（誤答はカードのみ、
+     スキップは出さない。報酬・罰・スコア化なし）。報告確定・復習枠・
+     seen/stage は不変で、歩行は routeTo 流用、tracked／
+     trackedExplicit は変えない。
+     既知の妥協（D5）: 次の依頼ピックは想起箱より上にあるため、ピックを
+     先に押すと想起は無回答のまま消費される。順序は変えない。 */
+  // 正解時の歩行先: 同じ大分類・未発見・他施設優先（無ければ同施設の
+  // 別棚）・routeSteps 最寄りの棚。大分類「サービス」は広すぎるため
+  // nextSteps の業種ステップと同じく出さない。候補が無ければ null。
+  // 棚単位に重複排除してから routeSteps で測る（pickNear は他施設を
+  // 一律距離として扱い、入口から遠い棚を選ぶため使わない）。
+  function reportRecallWalk(it) {
+    const fam = indFamily(it.meta.ind);
+    if (!fam || fam === 'サービス') return null;
+    const mySpot = spotOf(it.id);
+    const shelves = new Map();
+    for (const x of ITEMS) {
+      if (S.foundSet.has(x.id) || indFamily(x.meta.ind) !== fam) continue;
+      const sp = spotOf(x.id);
+      if (sp && !shelves.has(sp.id)) shelves.set(sp.id, { map: x.k, spot: sp });
+    }
+    const all = [...shelves.values()];
+    const nearest = pool => {
+      let best = null;
+      for (const d of pool) {
+        const steps = routeSteps(d);
+        if (steps == null || !isFinite(steps)) continue;
+        if (!best || steps < best.steps ||
+            (steps === best.steps && (d.spot.y - best.spot.y || d.spot.x - best.spot.x ||
+              String(d.spot.id).localeCompare(String(best.spot.id))) < 0))
+          best = { map: d.map, spot: d.spot, steps };
+      }
+      return best;
+    };
+    // 他施設を優先し、他施設に到達できる候補が無ければ同施設の別棚へ落とす
+    const best = nearest(all.filter(d => d.map !== it.k)) ||
+      nearest(all.filter(d => d.map === it.k && (!mySpot || d.spot.id !== mySpot.id)));
+    if (!best) return null;
+    // 未発見ものの名前は出さない。棚名・施設名にその棚の未発見ものの
+    // 名前が含まれる場合は伏せる（調査セットの未発見行と同じ safeLabel）。
+    let shelf = spotShort(best.spot), place = PLACE_NAME[best.map];
+    for (const id of best.spot.items || []) {
+      if (S.foundSet.has(id)) continue;
+      const u = ITEM.get(id);
+      if (u) { shelf = safeLabel(shelf, u); place = safeLabel(place, u); }
+    }
+    const dist = typeof distText === 'function' ? distText(best.steps)
+      : best.steps > 2 ? '約' + best.steps + '歩' : 'すぐそこ';
+    return { map: best.map, spot: best.spot, fam, shelf, place, dist };
+  }
   function insertReportRecall(p, qs, nxt) {
     try {
       const el = $('sheet');
@@ -16654,8 +16940,25 @@ const V7CO = (() => {
         sfx(o.ok ? 'accept' : 'none');
         const skip = box.querySelector('[data-rskip]'); if (skip) skip.hidden = true;
         const f = box.querySelector('.qf'); f.hidden = false;
+        // v91候補（§2.1）: 正解時のみ歩行ボタンを1つ（カード再表示は
+        // 副ボタンとして残す）。誤答時は現行どおりカードのみ。文言に
+        // 未発見ものの名前は出さず、施設名・棚名・距離だけを示す。
+        let walk = null;
+        try { walk = o.ok ? reportRecallWalk(ITEM.get(Q.id)) : null; }
+        catch (_) { walk = null; /* 歩行先が引けなくても解説とカードは出す */ }
         f.innerHTML = '<b>' + (o.ok ? '思い出せました。' : 'ここで確かめ直しましょう。') + '</b>' + esc7(Q.fact) +
+          (walk ? '<button class="big" data-rwalk>同じ大分類（' + esc7(walk.fam) + '）の、まだ見ていないものがある棚へ歩く<small>' +
+            esc7(walk.place) + '・' + esc7(walk.shelf) + (walk.dist ? '・' + esc7(walk.dist) : '') +
+            '（大分類は業種名からの表示上の分類です）</small></button>' : '') +
           '<button class="sub" data-rcard>「' + esc7(ITEM.get(Q.id).n) + '」のカードをもう一度見る</button>';
+        if (walk) f.querySelector('[data-rwalk]').onclick = () => {
+          // 歩行は routeTo 流用。tracked／trackedExplicit は変えない
+          // （次の依頼ピックで選んだ案内を上書きしない）。
+          const still = (walk.spot.items || []).some(id => !S.foundSet.has(id) &&
+            ITEM.has(id) && indFamily(ITEM.get(id).meta.ind) === walk.fam);
+          if (still) routeTo({ map: walk.map, spot: walk.spot });
+          else toast('その棚のものは、もう調べ終えています。', 2000);
+        };
         f.querySelector('[data-rcard]').onclick = () => { openItemCard(Q.id);
           const sheet = $('sheet'), back = document.createElement('button');
           back.className = 'sub'; back.textContent = '✦ 依頼の報告にもどる';
@@ -16938,6 +17241,7 @@ const V7CO = (() => {
   };
   updateHUD = function () {
     orig.updateHUD();
+    maybeBoardUnlockNotice(); // D4: 解禁遷移の1回限り通知（既読後は即return）
     const area = $('area'), cnt = $('areacount');
     if (P.map === 'town') area.textContent = V7.districtName();
     if (cnt && !cnt.textContent.includes(V7.phase().label)) cnt.textContent += '・' + V7.clockText();
@@ -16945,15 +17249,24 @@ const V7CO = (() => {
   function recapHTML() {
     const v = st(), inc = currentIncident(), q = trackedQuest();
     const solvedN = V7.solvedIncidents().length, totalN = incidentList().length;
-    const objective = (q && S.flags.trackedExplicit) ? '依頼「' + q.title + '」：' + questReason(q) : v.finale ? '自由探索（終章のあと）。時計塔の掲示板に、再訪・比較・思い出す練習の手がかりがあります'
+    // v92候補 D7: trackedQuest は追跡依頼が完了済みだと次の open 依頼へ
+    // フォールバックするため、trackedExplicit でも「自分で選んだ依頼」
+    // そのものが未完了でなければ目的に出さない（選んでいない依頼を
+    // 目的にしない）。その場合は事件・自由探索側へ寄せ、末尾の依頼
+    // フォールバックも trackedExplicit の間は使わない。
+    const chosen = S.flags.trackedExplicit && S.tracked ? QUEST.get(S.tracked) : null;
+    const explicitQ = chosen && questState(chosen) !== 'done' && q === chosen ? chosen : null;
+    const objective = explicitQ ? '依頼「' + explicitQ.title + '」：' + questReason(explicitQ) : v.finale ? '自由探索（終章のあと）。時計塔の掲示板に、再訪・比較・思い出す練習の手がかりがあります'
       : inc ? '事件「' + inc.title + '」：' + incidentNextText(inc)
       : totalN && solvedN >= totalN ? '終章「時計塔の夕方」：東町広場の時計塔へ'
-      : q ? '依頼「' + q.title + '」：' + questReason(q) : '街を歩いて、気になるものを調べる';
+      : q && !S.flags.trackedExplicit ? '依頼「' + q.title + '」：' + questReason(q) : '街を歩いて、気になるものを調べる';
     const recent = S.found.slice(-3).reverse().map(id => ITEM.get(id).n);
     // v87: 復習期限がある日だけ、目的行の下に1行出す（今日の5問を使い切った日は出さない）
-    const dueN = V7LEARN.dueReviews().length;
-    const dueLine = dueN && V7LEARN.sessionLeft()
-      ? '<p>思い出す頃のものが ' + dueN + ' 件あります（1日最大5問）</p>' : '';
+    // v91候補（§2.1）: 期限の生数は出さず「今日の分」だけを出す。期限の
+    // 総数は openReview の lead にだけ残す。
+    const dueN = V7LEARN.dueReviews().length, dueLeft = V7LEARN.sessionLeft();
+    const dueLine = dueN && dueLeft
+      ? '<p>思い出す練習が、今日は最大' + Math.min(dueLeft, dueN) + '問あります</p>' : '';
     // v8: 「あらすじ」が目的の行と同じ文の繰り返しだったので、物語の進み具合を出す
     const gap = v.recapGapDays >= 1 ? '<p>前回から約' + v.recapGapDays + '日ぶりです。あらすじ：「夕方のバトン」の事件 ' + solvedN + ' / ' + totalN + '件を解決' + (v.finale ? '、終章まで見ました' : '') + '。</p>' : '';
     return '<div class="recap"><b>前回のつづき</b>' + gap +
@@ -16973,6 +17286,7 @@ const V7CO = (() => {
   };
   startGame = function (fresh) {
     const r = orig.startGame(fresh);
+    if (fresh) _boardNoticeQueued = false; // D4: はじめからは解禁通知を再び1回出す（flagsは orig が初期化）
     st().lastPlayedAt = Date.now(); st().predict.session = 0; save();
     setTimeout(() => { V7.applySchedule(); updateHUD(); }, 300);
     return r;
@@ -17126,11 +17440,15 @@ const V7CO = (() => {
   try { const ns = S.extra.notes; if (ns && Array.isArray(ns.research)) for (const e of ns.research)
     if (e && e.target && e.target.t === 'topic' && e.target.key === 'incident:finale') e.target.key = FINALE_NOTE_KEY; } catch (_) { /* never break load */ }
   if (!S.flags.intro && !S.found.length) v.clockMin = 16 * 60 + 30; // 新規開始は夕方
+  // D4: 既に解禁済みの既存セーブは無言で既読化（遡及通知しない）。
+  // 保存は次回 save に相乗りする（読込時の書き込みを増やさない）。
+  if (boardOpenable()) S.flags.boardOpenNotified = true;
+  _boardBaselineDone = true;
   V7._setLastPhase(V7.phase().k);
   if (window.__rpg) Object.assign(window.__rpg, { openDex, openCompany, openTopic, openCompare, openQuiz, openMenu, openNotes,
     openIncidents, openIncident, offerIncident, offerQuest, openReportSummary, chooseIncidentRoute, openDecomp, talkTo, doAction,
     interactTarget, actionLabel, discover, examineSpot, closeSheet, mergeExtraFrom, questListHTML, showTitle, startGame,
-    v7: { V7, V7LEARN, V7CO, guideMode, questReason, openBoard, boardThreads, boardOpenable, boardTitle, leastFoundPlace, recapHTML, decompPredict, talkAmbient } });
+    v7: { V7, V7LEARN, V7CO, guideMode, questReason, openBoard, boardThreads, boardOpenable, boardTitle, maybeBoardUnlockNotice, leastFoundPlace, recapHTML, decompPredict, talkAmbient } });
   if (TITLE.open) showTitle();
   V7.applySchedule(); updateHUD();
 })();
