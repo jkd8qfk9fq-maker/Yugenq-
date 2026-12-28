@@ -10,7 +10,7 @@
 <meta property="og:description" content="いつもの夕方の街に、知らない日本がある。ものから企業を発見し、街の問題を知識で解決する学習ゲーム。">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%232A1A0A%27/%3E%3Ccircle cx=%2744%27 cy=%2720%27 r=%2710%27 fill=%27%23E37D25%27/%3E%3Crect x=%2710%27 y=%2734%27 width=%2744%27 height=%2720%27 fill=%27%23F7EBDC%27/%3E%3C/svg%3E">
-<title>日ノ本市 レトロRPG 版 v97</title>
+<title>日ノ本市 レトロRPG 版 v98</title>
 <style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
 :root{--ol:#311F05;--cream:#F7EBDC;--creamD:#E6D3B8;--or:#E37D25;--orL:#F29A45;--yl:#EFC75E;--gr:#3F8F6A;--dk:#2A1A0A;--ink:#311F05;--mute:#6B543A;--safeB:env(safe-area-inset-bottom,0px);--safeT:env(safe-area-inset-top,0px)}
@@ -9887,9 +9887,14 @@ function placeDoorTile(place) { // the real enter tile of a facility in town (la
   const L = tm.labels.find(l => l.place === place);
   return L ? [Math.floor(L.x / T), Math.floor(L.y / T) + 1] : null;
 }
-function nearestExitTile(m) {
+function nearestExitTile(m) { // v98: 出口も実歩行で選ぶ（旧: 座標マンハッタン、壁越し）
   const exs = exitTiles(m); if (!exs.length) return null;
-  return exs.slice().sort((a, b) => (Math.abs(a[0] - P.x) + Math.abs(a[1] - P.y)) - (Math.abs(b[0] - P.x) + Math.abs(b[1] - P.y)))[0];
+  if (exs.length === 1) return exs[0];
+  const dist = distFieldCached(m, P.moving ? P.fx : P.x, P.moving ? P.fy : P.y);
+  let best = null, bd = Infinity;
+  for (const ex of exs) { const d = fieldDist(m, dist, ex[0], ex[1]);
+    if (d >= 0 && d < bd) { bd = d; best = ex; } }
+  return best || exs[0]; // all unreachable: still point somewhere (guide never empty)
 }
 function nearestWalkableNear(m, x, y, maxR = 3) { // forgiving landing spot next to a door/prop
   for (let r = 0; r <= maxR; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
@@ -10933,16 +10938,21 @@ function drawLabels(m) {
   // v6: the nearest facility also gets a name + qualitative-distance pill, so
   // "which building is that, and how far" reads without walking up to the sign.
   if (m.id !== 'town' || UI.lock()) return;
-  let nearest = null, nd = 99;
-  for (const L of m.labels) { if (!L.place) continue; const dist = Math.hypot(P.rx - (L.x - 8), P.ry - (L.y + 4)) / T; if (dist < nd) { nd = dist; nearest = L; } }
+  // v98: ピルを出す施設と歩数は入口への実歩行（routeSteps）で決める。
+  // 毎フレーム描画のため候補は従来の近傍範囲で先に絞る（表示範囲は不変）。
+  let nearest = null, nd = Infinity, nearDist = 99;
+  for (const L of m.labels) { if (!L.place) continue;
+    const dist = Math.hypot(P.rx - (L.x - 8), P.ry - (L.y + 4)) / T;
+    if (dist > 4.6) continue;
+    const door = placeDoorTile(L.place);
+    const steps = door ? routeSteps({ map: 'town', x: door[0], y: door[1] }) : null;
+    if (steps != null && isFinite(steps) && steps < nd) { nd = steps; nearest = L; nearDist = dist; } }
   for (const L of m.labels) { if (!L.place) continue; const dist = Math.hypot(P.rx - (L.x - 8), P.ry - (L.y + 4)) / T; if (dist > 4.6) continue;
     const b = RM ? 0 : Math.round(Math.sin(TIME * 5) * 2), [sx, sy] = toScreen(L.x, L.y + 7 + b), d = VIEW.dpr, w = 9 * d;
     ctx.fillStyle = '#0E0A18'; ctx.beginPath(); ctx.moveTo(sx - w - 2 * d, sy - 6 * d); ctx.lineTo(sx + w + 2 * d, sy - 6 * d); ctx.lineTo(sx, sy + 8 * d); ctx.fill();
     ctx.fillStyle = '#FFE08A'; ctx.beginPath(); ctx.moveTo(sx - w + 1 * d, sy - 4 * d); ctx.lineTo(sx + w - 1 * d, sy - 4 * d); ctx.lineTo(sx, sy + 4.5 * d); ctx.fill();
-    if (L === nearest && dist > 2.6) {
-      const door = placeDoorTile(L.place);
-      const steps = door ? Math.abs(door[0] - P.x) + Math.abs(door[1] - P.y) : Math.round(dist);
-      pill(PLACE_NAME[L.place] + '・' + distWord(steps), Math.max(64 * d, Math.min(cv.width - 64 * d, sx)), sy - 24 * d);
+    if (L === nearest && nearDist > 2.6) {
+      pill(PLACE_NAME[L.place] + '・' + distWord(nd), Math.max(64 * d, Math.min(cv.width - 64 * d, sx)), sy - 24 * d);
     } }
 }
 /* guidance: one target, matching the HUD quest (analysis 08 P0-1/P0-3: arrow + distance at the edge) */
@@ -12248,9 +12258,11 @@ function questReturnDest() {
       sub: '事件「' + f.inc.title + '」' + (route ? '推理がまとまりました' : '手がかりがそろいました') };
   }
   if (f.inc && f.clueUndone.size) {
+    // v98: 手がかり棚は実歩行最寄り（旧: 同施設優先のみで距離なし・配列順）
     const ids = [...f.clueUndone].map(id => ITEM.get(id)).filter(Boolean)
-      .sort((a, b) => (b.k === P.map) - (a.k === P.map));
-    const it = ids[0];
+      .map(it => ({ it, steps: routeSteps({ map: it.k, spot: spotOf(it.id) }) }))
+      .sort((a, b) => (a.steps ?? Infinity) - (b.steps ?? Infinity));
+    const it = ids.length ? ids[0].it : null;
     if (it) return { kind: 'clue', inc: f.inc, dest: { map: it.k, spot: spotOf(it.id) },
       label: '手がかりの棚へ歩く', sub: '事件「' + f.inc.title + '」手がかりはあと' + f.clueUndone.size + '件・' + PLACE_NAME[it.k] };
   }
@@ -12259,16 +12271,16 @@ function questReturnDest() {
     let dest = null;
     if (q.place) {
       const m = mapStruct(q.place);
-      const from = P.map === q.place ? [P.x, P.y] : [m.spawn.x, m.spawn.y];
-      /* a shelf holding an unchecked clue counts for both at once: prefer it */
+      /* a shelf holding an unchecked clue counts for both at once: prefer it.
+         v98: 同段内は実歩行（routeSteps）最寄り（旧: 座標マンハッタン） */
       const sp = m.spots.filter(s => s.items.some(id => !S.foundSet.has(id)))
-        .sort((a, b) => (b.items.some(id => f.clueUndone.has(id)) - a.items.some(id => f.clueUndone.has(id))) ||
-          (Math.abs(a.x - from[0]) + Math.abs(a.y - from[1])) - (Math.abs(b.x - from[0]) + Math.abs(b.y - from[1])))[0];
+        .map(s => ({ s, steps: routeSteps({ map: q.place, spot: s }) }))
+        .sort((a, b) => (b.s.items.some(id => f.clueUndone.has(id)) - a.s.items.some(id => f.clueUndone.has(id))) ||
+          (a.steps ?? Infinity) - (b.steps ?? Infinity))
+        .map(o => o.s)[0];
       dest = sp ? { map: q.place, spot: sp } : { map: q.place };
     } else if (P.map !== 'town' && PLACES.includes(P.map)) {
-      const m = mapStruct(P.map);
-      const sp = m.spots.filter(s => s.items.some(id => !S.foundSet.has(id)))
-        .sort((a, b) => (Math.abs(a.x - P.x) + Math.abs(a.y - P.y)) - (Math.abs(b.x - P.x) + Math.abs(b.y - P.y)))[0];
+      const sp = nearestOpenSpot(mapStruct(P.map)); // v98: v97実歩行の nearestOpenSpot へ寄せる
       if (sp) dest = { map: P.map, spot: sp };
     }
     if (!dest) { const c = pickOtherPlace(null); if (c) dest = { map: c.k, spot: c.sp }; }
@@ -14125,7 +14137,7 @@ mergeInto = function (other) { _mergeIntoCore(other); mergeExtraFrom(other); };
 
 
 /* ---------- menu / settings ---------- */
-/* v72: build version from the document title (shell.html v97),
+/* v72: build version from the document title (shell.html v98),
    shown in the menu and このゲームについて so the player can tell
    whether the phone is running the latest build or a cached one. */
 function gameVersion() { return (document.title.match(/版\s*(v[0-9]+[a-z]*)/) || [])[1] || ''; }
@@ -14183,7 +14195,7 @@ function openMenu() {
 function openAbout() {
   const checked = (LINKS.checkedAt || '').slice(0, 10);
   // v21: the build version is already in the document title (shell.html
-  // v97); show it here so a player can identify what they are
+  // v98); show it here so a player can identify what they are
   // running. If the placeholder was never substituted, show nothing
   // rather than a made-up version.
   const ver = gameVersion();
@@ -15174,7 +15186,7 @@ function boot() {
     mainItemIds, isMainItem, mainProgress, reencounterLines, computeGuide, curSetGuide, updateHUD, talkTo, examineSpot, discover,
     exportSave, parseImport, mergeInto, mergeExtraFrom, betaMark, betaSummary, reportQuests, iconKind, iconURL, openMenu, openAbout, openReportSummary,
     sheetBack, sheetDepth: () => SHEET_HIST.length, findPath, distWord, distText, dirWord, routeSteps, routeDistText,
-    placeDoorTile, exitTiles, decompOf, decompSeenCount, questOrdered, showNotice, showTitle,
+    placeDoorTile, exitTiles, nearestExitTile, decompOf, decompSeenCount, questOrdered, showNotice, showTitle,
     toast, toastImportant, toastState: () => ({ cur: _toastCur ? (_toastCur.key || null) : null,
       important: !!(_toastCur && _toastCur.important), queued: _toastQ.map(q => q.key || null) }),
     openShelfCompanies, shelfCompanies, minimapLabelLayout, minimapRect, sanitize };
@@ -17847,15 +17859,16 @@ const V7CO = (() => {
   /* ---------- destination pickers (existing data only) ---------- */
   function openSpotIn(place) {
     const m = mapStruct(place); if (!m || !m.spots) return null;
-    const from = P.map === place ? [P.x, P.y] : [m.spawn.x, m.spawn.y];
     /* a shelf holding an unchecked incident clue first: examineSpot checks
        the clue first and the discovery also counts for the quest, so one
-       walk advances both instead of sending the player past it */
+       walk advances both instead of sending the player past it.
+       v98: 同段内は実歩行（routeSteps）最寄り（旧: 座標マンハッタン） */
     const clueUndone = typeof questFocus === 'function' ? questFocus().clueUndone : new Set();
-    return m.spots.filter(sp => sp.items.some(id => !S.foundSet.has(id)))
-      .sort((a, b) => (b.items.some(id => clueUndone.has(id)) - a.items.some(id => clueUndone.has(id))) ||
-        (Math.abs(a.x - from[0]) + Math.abs(a.y - from[1])) -
-        (Math.abs(b.x - from[0]) + Math.abs(b.y - from[1])))[0] || null;
+    const ranked = m.spots.filter(sp => sp.items.some(id => !S.foundSet.has(id)))
+      .map(sp => ({ sp, steps: routeSteps({ map: place, spot: sp }) }))
+      .sort((a, b) => (b.sp.items.some(id => clueUndone.has(id)) - a.sp.items.some(id => clueUndone.has(id))) ||
+        (a.steps ?? Infinity) - (b.steps ?? Infinity));
+    return ranked.length ? ranked[0].sp : null;
   }
   function questDest(q) {
     if (q.place) { const sp = openSpotIn(q.place); return sp ? { map: q.place, spot: sp } : { map: q.place }; }
@@ -17867,8 +17880,9 @@ const V7CO = (() => {
     const left = inc.clues.filter(id => !incidentClueDone(inc, id))
       .map(id => ({ id, it: ITEM.get(id), sp: spotOf(id) })).filter(x => x.it && x.sp);
     if (!left.length) return null;
-    left.sort((a, b) => ((b.it.k === P.map) - (a.it.k === P.map)) ||
-      (Math.abs(a.sp.x - P.x) + Math.abs(a.sp.y - P.y)) - (Math.abs(b.sp.x - P.x) + Math.abs(b.sp.y - P.y)));
+    // v98: 手がかり棚は実歩行最寄り（旧: 他施設の棚座標とのマンハッタン比較）
+    for (const o of left) o.steps = routeSteps({ map: o.it.k, spot: o.sp });
+    left.sort((a, b) => (a.steps ?? Infinity) - (b.steps ?? Infinity));
     return { map: left[0].it.k, spot: left[0].sp, itemId: left[0].id, left: left.length };
   }
 
@@ -18539,6 +18553,7 @@ const V7CO = (() => {
     pill: () => ({ hidden: pill.hidden, text: pill.textContent.replace(/\s+/g, ' ').trim() }),
     declined: () => declinedKey,
     settleLoginNudge,
+    openSpotIn, clueDest,
     refresh,
   };
   if (window.__rpg) {
