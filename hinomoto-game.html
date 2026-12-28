@@ -10,7 +10,7 @@
 <meta property="og:description" content="いつもの夕方の街に、知らない日本がある。ものから企業を発見し、街の問題を知識で解決する学習ゲーム。">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%232A1A0A%27/%3E%3Ccircle cx=%2744%27 cy=%2720%27 r=%2710%27 fill=%27%23E37D25%27/%3E%3Crect x=%2710%27 y=%2734%27 width=%2744%27 height=%2720%27 fill=%27%23F7EBDC%27/%3E%3C/svg%3E">
-<title>日ノ本市 レトロRPG 版 v94</title>
+<title>日ノ本市 レトロRPG 版 v95</title>
 <style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
 :root{--ol:#311F05;--cream:#F7EBDC;--creamD:#E6D3B8;--or:#E37D25;--orL:#F29A45;--yl:#EFC75E;--gr:#3F8F6A;--dk:#2A1A0A;--ink:#311F05;--mute:#6B543A;--safeB:env(safe-area-inset-bottom,0px);--safeT:env(safe-area-inset-top,0px)}
@@ -983,8 +983,8 @@ body.pad-0{--padScale:.82}body.pad-1{--padScale:1}body.pad-2{--padScale:1.18}bod
   </div>
   <div id="fatal" hidden role="alert"><h2>うまく表示できませんでした</h2><p></p><code></code><button onclick="location.reload()" class="big">再読み込みする</button></div>
   <noscript><p style="color:#F7EBDC;padding:24px;line-height:1.8">このゲームにはJavaScriptが必要です。ブラウザの設定でJavaScriptを有効にして、再読み込みしてください。</p></noscript>
-  <!-- v52-C 容量表示: 約16.1MB は preview-v94-390.html 実測
-       16,118,638 bytes（16.1MB）に一致（v88で写真188枚448px WebP q70
+  <!-- v52-C 容量表示: 約16.1MB は preview-v95-390.html 実測
+       16,128,171 bytes（16.1MB）に一致（v88で写真188枚448px WebP q70
        ＋ロゴアトラス75%化）。統合担当は build 後の実ファイル
        サイズ/1,000,000 を小数1桁に丸めてこの数値だけ更新すること
        （verify.mjs が実サイズとの差0.6MB未満を検査する）。 -->
@@ -10963,13 +10963,32 @@ function curSetGuide() {
     const set = V7LEARN.setById(id); if (!set || !Array.isArray(set.items)) return null;
     const left = set.items.filter(iid => !S.foundSet.has(iid));
     if (!left.length) return null;
-    const cand = left.map(iid => ({ it: ITEM.get(iid), sp: spotOf(iid) })).filter(c => c.it && c.sp)
-      .sort((a, b) => ((b.it.k === P.map) - (a.it.k === P.map)) ||
-        (Math.abs(a.sp.x + .5 - P.x) + Math.abs(a.sp.y - P.y)) - (Math.abs(b.sp.x + .5 - P.x) + Math.abs(b.sp.y - P.y)) ||
-        a.it.id.localeCompare(b.it.id));
+    /* v95候補 順1（analysis-v94-next.md §2.1）: 案内先は棚座標と現在地座標の
+       マンハッタン比較ではなく routeSteps（出口→街→入口→棚の実歩行）で選ぶ。
+       別マップ同士の座標比較では、街・他施設にいるとき入口までの実距離と
+       無関係な施設を指しえた（固定セットは複数施設にまたがる）。
+       棚単位に重複排除してから測り、到達不能の候補は除く。同施設内に
+       到達できる残りがあればその中で最寄り、無ければ施設をまたいで最寄り。
+       全候補到達不能なら案内なし（null）。inMap は同施設の残り棚のうち
+       routeSteps 最寄り（意味は従来どおり）。 */
+    const shelves = new Map();
+    for (const iid of left) {
+      const it = ITEM.get(iid), sp = it && spotOf(iid);
+      if (it && sp && !shelves.has(sp.id)) shelves.set(sp.id, { it, sp });
+    }
+    const cand = [];
+    for (const c of shelves.values()) {
+      const steps = routeSteps({ map: c.it.k, spot: c.sp });
+      if (steps == null || !isFinite(steps)) continue;
+      cand.push({ it: c.it, sp: c.sp, steps });
+    }
     if (!cand.length) return null;
-    return { set, left: left.length, total: set.items.length, it: cand[0].it, sp: cand[0].sp,
-      inMap: cand.find(c => c.it.k === P.map) || null };
+    cand.sort((a, b) => a.steps - b.steps || a.sp.y - b.sp.y || a.sp.x - b.sp.x ||
+      String(a.sp.id).localeCompare(String(b.sp.id)) || a.it.id.localeCompare(b.it.id));
+    const inMap = cand.find(c => c.it.k === P.map) || null;
+    const best = inMap || cand[0];
+    return { set, left: left.length, total: set.items.length, it: best.it, sp: best.sp,
+      inMap };
   } catch (_) { return null; }
 }
 function computeGuideTarget() {
@@ -12250,13 +12269,6 @@ function nextSteps(it, sp, o) {
   if (qret && !shelfServesQuest)
     out.push({ k: qret.kind === 'report' ? 'report' : qret.kind === 'incident' ? 'incident' : 'quest', pri: true, t: qret.label, s: qret.sub,
       q: qret.q ? qret.q.qid : undefined, inc: qret.inc ? qret.inc.id : undefined, dest: qret.dest });
-  /* v93候補 順1: 調査中セットの続きも次の一手に出す（依頼・事件の次、棚の
-     generic な続きより前。同じ棚なら重複排除でこちらが残る）。未発見ものの
-     名前は出さず、施設名は safeLabel で伏せる。 */
-  const cg = curSetGuide();
-  if (cg) out.push({ k: 'set', pri: !out.length, t: '調査中「' + cg.set.title + '」の続きへ',
-    s: (cg.total - cg.left) + '/' + cg.total + '件（あと' + cg.left + '件）・' + safeLabel(PLACE_NAME[cg.it.k], cg.it),
-    dest: { map: cg.it.k, spot: cg.sp } });
   const questHere = qf.active.find(q => !q.place || q.place === it.k);
   const questSub = questHere ? '・依頼「' + questHere.title + '」あと' + Math.max(0, questHere.need - questProg(questHere)) + '件' : '';
   /* a shelf step that also checks an incident clue says so — it used to read
@@ -12264,15 +12276,28 @@ function nextSteps(it, sp, o) {
   const clueSub = shelf => (qf.inc && shelf && shelf.items.some(id => qf.clueUndone.has(id)))
     ? '・事件「' + qf.inc.title + '」の手がかりがあります' : '';
   const left = sp ? sp.items.filter(x => !S.foundSet.has(x)).length : 0;
-  if (sp && left) out.push({ k: 'again', pri: !out.length, t: P.map === it.k ? 'この棚をもっと調べる' : 'この棚へ行く', s: spotShort(sp) + 'に、まだ ' + left + '件' + clueSub(sp) + questSub, dest: { map: it.k, spot: sp } });
-  else if (sp) {
-    /* next shelf in this facility: a shelf holding an unchecked clue first
-       (one examine then counts for the incident and the quest together) */
-    const nx = m.spots.filter(x => x !== sp && x.items.some(y => !S.foundSet.has(y)))
-      .sort((a, b) => (b.items.some(y => qf.clueUndone.has(y)) - a.items.some(y => qf.clueUndone.has(y))) ||
-        Math.hypot(a.x - sp.x, a.y - sp.y) - Math.hypot(b.x - sp.x, b.y - sp.y))[0];
-    if (nx) out.push({ k: 'goto', pri: !out.length, t: '次の棚へ：' + spotShort(nx), s: 'まだ ' + nx.items.filter(y => !S.foundSet.has(y)).length + '件。近くの棚です' + clueSub(nx) + questSub, dest: { map: it.k, spot: nx } });
+  /* next shelf in this facility: a shelf holding an unchecked clue first
+     (one examine then counts for the incident and the quest together) */
+  const nx = (sp && !left) ? m.spots.filter(x => x !== sp && x.items.some(y => !S.foundSet.has(y)))
+    .sort((a, b) => (b.items.some(y => qf.clueUndone.has(y)) - a.items.some(y => qf.clueUndone.has(y))) ||
+      Math.hypot(a.x - sp.x, a.y - sp.y) - Math.hypot(b.x - sp.x, b.y - sp.y))[0] : null;
+  /* v93候補 順1: 調査中セットの続きも次の一手に出す（依頼・事件の次、棚の
+     generic な続きより前。同じ棚なら重複排除でこちらが残る）。未発見ものの
+     名前は出さず、施設名は safeLabel で伏せる。
+     v95候補 順1（analysis-v94-next.md §2.1）: セット行が棚行（この棚を
+     もっと調べる／次の棚へ）と同棚で重なり棚行が消えるときは、棚行の
+     依頼残数・事件手がかりの注記をセット行へ併記して情報を集約する
+     （行は増やさない。依頼進行中の並び順は変えない）。 */
+  const cg = curSetGuide();
+  if (cg) {
+    const shelfNote = (sp && left && cg.sp.id === sp.id) ? clueSub(sp) + questSub
+      : (nx && cg.sp.id === nx.id) ? clueSub(nx) + questSub : '';
+    out.push({ k: 'set', pri: !out.length, t: '調査中「' + cg.set.title + '」の続きへ',
+      s: (cg.total - cg.left) + '/' + cg.total + '件（あと' + cg.left + '件）・' + safeLabel(PLACE_NAME[cg.it.k], cg.it) + shelfNote,
+      dest: { map: cg.it.k, spot: cg.sp } });
   }
+  if (sp && left) out.push({ k: 'again', pri: !out.length, t: P.map === it.k ? 'この棚をもっと調べる' : 'この棚へ行く', s: spotShort(sp) + 'に、まだ ' + left + '件' + clueSub(sp) + questSub, dest: { map: it.k, spot: sp } });
+  else if (nx) out.push({ k: 'goto', pri: !out.length, t: '次の棚へ：' + spotShort(nx), s: 'まだ ' + nx.items.filter(y => !S.foundSet.has(y)).length + '件。近くの棚です' + clueSub(nx) + questSub, dest: { map: it.k, spot: nx } });
   const kk = kindKey(it);
   if (kk) {
     const c = pickNear(ITEMS.filter(x => x.id !== it.id && kindKey(x) === kk && !x.c.some(cc => mine.has(cc[2]))).map(x => x.id), true, it.k);
@@ -12799,9 +12824,33 @@ const ext = (k, d) => { const v = S.extra[k]; return v && typeof v === 'object' 
    no name, mail, note text or other personal data.
    v93候補 順3: 到達行に「はじめて開いてから」の経過時間も出す（有無だけでは
    離脱点の速さが読めないため）。記録済み時刻からの導出のみで新規状態なし。
-   開始時刻より前の時刻（記録開始前からの端末等）は時間を推定せず「あり」のみ。 */
+   開始時刻より前の時刻（記録開始前からの端末等）は時間を推定せず「あり」のみ。
+   v95候補 順5（analysis-v94-next.md §2.5）: セーブ内に既にある導線の痕跡
+   （報告想起・復習・調査セット・掲示板・案内モード）を集計行に足す。
+   新規状態・新規マイルストーン・押下記録なし。個人情報・ノート本文・
+   URL・会社名は含めない。existing 端末では firstAt が計測導入時点のため、
+   到達行の時間は出さず「あり」のみに統一する（読み違い防止）。 */
 function betaMark(key) { try { const b = ext('beta', {}); if (!b.firstAt) { b.firstAt = Date.now(); if (S.found && S.found.length) b.existing = 1; } if (key && !b[key]) b[key] = Date.now(); const d = new Date(); const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); b.days = b.days || {}; b.days[ds] = 1; const ks = Object.keys(b.days).sort(); if (ks.length > 400) { for (const k of ks.slice(0, ks.length-400)) delete b.days[k]; } if (typeof save === 'function') save(); } catch (_) {} }
-function betaSummary() { const b = (S.extra && S.extra.beta) || {}; const days = Object.keys(b.days || {}).sort(); const first = b.firstAt ? new Date(b.firstAt) : null; const dayN = n => { if (!first) return '不明'; const t = new Date(first); t.setDate(t.getDate()+n); const ds = t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); return (b.days||{})[ds] ? 'あり' : 'なし'; }; const mins = (a,c) => a && c ? Math.round((c-a)/6000)/10 + '分' : '未記録'; const reach = v => { if (!(typeof v === 'number' && v > 0)) return '未記録'; if (!(typeof b.firstAt === 'number' && b.firstAt > 0) || v < b.firstAt) return 'あり'; const ms = v - b.firstAt, m = ms / 60000; const t = m < 60 ? Math.round(m * 10) / 10 + '分' : m < 2880 ? Math.round(m / 6) / 10 + '時間' : Math.round(m / 144) / 10 + '日'; return 'あり（開始から' + t + '）'; };
+function betaSummary() { const b = (S.extra && S.extra.beta) || {}; const days = Object.keys(b.days || {}).sort(); const first = b.firstAt ? new Date(b.firstAt) : null; const dayN = n => { if (!first) return '不明'; const t = new Date(first); t.setDate(t.getDate()+n); const ds = t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); return (b.days||{})[ds] ? 'あり' : 'なし'; }; const mins = (a,c) => a && c ? Math.round((c-a)/6000)/10 + '分' : '未記録'; const reach = v => { if (!(typeof v === 'number' && v > 0)) return '未記録'; if (b.existing || !(typeof b.firstAt === 'number' && b.firstAt > 0) || v < b.firstAt) return 'あり'; const ms = v - b.firstAt, m = ms / 60000; const t = m < 60 ? Math.round(m * 10) / 10 + '分' : m < 2880 ? Math.round(m / 6) / 10 + '時間' : Math.round(m / 144) / 10 + '日'; return 'あり（開始から' + t + '）'; };
+  /* v95候補 順5: 既存痕跡（extra.v7）の集計のみ。新規状態なし。型不正の
+     値は数えず、まとめ生成で例外にしない（2タブ合流後の形でも同じ）。 */
+  const v7 = (S.extra && S.extra.v7 && typeof S.extra.v7 === 'object' && !Array.isArray(S.extra.v7)) ? S.extra.v7 : {};
+  const obj = x => (x && typeof x === 'object' && !Array.isArray(x)) ? x : {};
+  const cnt = x => (typeof x === 'number' && isFinite(x) && x > 0) ? Math.floor(x) : 0;
+  const asked = Object.values(obj(obj(v7.reportRecall).asked)).filter(r => r && typeof r === 'object');
+  const recallAnswered = asked.filter(r => r.ok === true || r.ok === false).length;
+  const recallOk = asked.filter(r => r.ok === true).length;
+  const reviewItems = Object.values(obj(obj(v7.review).items)).filter(e => e && typeof e === 'object');
+  const reviewAnswered = reviewItems.reduce((a, e) => a + cnt(e.seen), 0);
+  const reviewGraduated = reviewItems.filter(e => typeof e.stage === 'number' && e.stage >= 4).length;
+  const setsDone = obj(obj(v7.sets).done);
+  const setsDoneN = Object.values(setsDone).filter(at => typeof at === 'number' && isFinite(at) && at > 0).length;
+  const curId = obj(v7.sets).cur;
+  const curOn = typeof curId === 'string' && !!curId &&
+    !(typeof setsDone[curId] === 'number' && isFinite(setsDone[curId]) && setsDone[curId] > 0);
+  const guideSet = ['strong', 'soft', 'none'].includes(v7.guideMode) ? v7.guideMode : null;
+  const guideMode = guideSet || (S.found.length < 3 ? 'strong' : 'soft'); // 未設定時の実効値は v7 guideMode() と同じ
+  const guideLabel = { strong: 'しっかり', soft: '控えめ', none: 'なし' }[guideMode] + (guideSet ? '' : '（初期設定）');
   return ['日ノ本市 レトロRPG 記録のまとめ（版 ' + (gameVersion()||'?') + '）',
   'はじめて開いた日: ' + (first ? first.toLocaleDateString('ja-JP') : '不明'),
   '遊んだ日数: ' + days.length + '日（翌日: ' + dayN(1) + ' / 7日後: ' + dayN(7) + '）',
@@ -12809,7 +12858,10 @@ function betaSummary() { const b = (S.extra && S.extra.beta) || {}; const days =
   '最初の発見まで: ' + mins(b.firstAt, b.firstFoundAt),
   '到達: 事件1解決 ' + reach(b.incident1SolvedAt) + ' / 初回報告 ' + reach(b.firstReportAt) + ' / 発見30件 ' + reach(b.found30At) + ' / 発見100件 ' + reach(b.found100At),
   '到達: 復習初回答 ' + reach(b.firstReviewAt) + ' / 分解初閲覧 ' + reach(b.firstDecompAt) + ' / 掲示板初到達 ' + reach(b.firstBoardAt),
-  '見つけたもの: ' + S.found.length + '件 / 会った会社: ' + foundCompanies().size + '社 / 報告した依頼: ' + S.reported.size + '件'].join('\n'); }
+  '見つけたもの: ' + S.found.length + '件 / 会った会社: ' + foundCompanies().size + '社 / 報告した依頼: ' + S.reported.size + '件',
+  '思い出す練習: 報告の想起 出題' + asked.length + '問・回答' + recallAnswered + '問・正解' + recallOk + '問 / 復習 回答' + reviewAnswered + '問・卒業' + reviewGraduated + '件',
+  '調査セット: 完了' + setsDoneN + '件 / 調査中 ' + (curOn ? 'あり' : 'なし'),
+  '掲示板: 比較' + cnt(v7.boardCmp) + '回・見返す' + cnt(v7.boardVal) + '回 / 案内モード: ' + guideLabel].join('\n'); }
 /* v9: was slice(0,60) — the 61st save silently vanished while the toast said 保存しました。
    v15: isBM() runs per dex row / facet count, and bmList() re-filtered and
    re-deduped the whole list on every call. Return the already-cleaned array
@@ -13194,6 +13246,7 @@ function openStats() {
   const mp = mainProgress(), notesN = notesList('research').length + notesList('career').length;
   const incSolved = incidentList().filter(x => incidentState(x.id).st === 'solved').length;
   const visited = PLACES.filter(k => (typeof visits[k] === 'number' ? visits[k] : 0) > 0).length;
+  const betaText = betaSummary(); // v95候補 順5: textarea の行数はまとめの行数に追従させる
   const html = '<header class="sh"><span>📊 自分の記録</span><button class="x" data-close>とじる</button></header>' +
     '<p class="lead">この記録は、この端末の中だけで数えています。外部には送信しません。</p>' +
     '<h3>自分の足跡</h3><div class="pcs">' +
@@ -13207,7 +13260,7 @@ function openStats() {
     '<h3>見つけたものの業種</h3>' + (fams.size ? '<div class="pcs">' + [...fams.entries()].sort((a, b) => b[1] - a[1]).map(([f, n]) => '<span class="pc">' + esc(f) + ' <b>' + n + '</b></span>').join('') + '</div>' : '<p class="dl">まだありません。</p>') +
     (kinds.size ? '<h3>見つけたものの種類</h3><div class="chipz">' + [...kinds.entries()].sort((a, b) => b[1] - a[1]).slice(0, 16).map(([k, n]) => '<button class="tlink" data-topic="kind" data-key="' + esc(k) + '">' + esc(k) + ' ' + n + '</button>').join('') + '</div>' : '') +
     '<h3>そのほか</h3><p class="dl">見つけた会社 ' + foundCompanies().size + '社・保存した会社 ' + bmList().length + '社・報告した依頼 ' + S.reported.size + '件・調べた部品 ' + parts + '個・クイズ ' + (q.n | 0) + '問中 ' + (q.ok | 0) + '問 正解</p>' +
-    '<h3>記録のまとめ</h3><p class="dl">はじめて開いた日・遊んだ日数・最初の発見までの時間などを、この端末の中だけで記録しています。外部には送信しません。感想を伝えるときに使えるよう、まとめをコピーできます（送るかどうかは自由です）。</p><textarea id="betatext" readonly rows="8" aria-label="記録のまとめ">' + esc(betaSummary()) + '</textarea><button class="sub" id="betacopy">記録のまとめをコピーする</button>' +
+    '<h3>記録のまとめ</h3><p class="dl">はじめて開いた日・遊んだ日数・最初の発見までの時間などを、この端末の中だけで記録しています。外部には送信しません。感想を伝えるときに使えるよう、まとめをコピーできます（送るかどうかは自由です）。</p><textarea id="betatext" readonly rows="' + betaText.split('\n').length + '" aria-label="記録のまとめ">' + esc(betaText) + '</textarea><button class="sub" id="betacopy">記録のまとめをコピーする</button>' +
     '<button class="big ok" data-close>もどる</button>';
   const el = openSheet('stats', html); bindTopics(el);
   el.querySelectorAll('[data-x]').forEach(b => b.onclick = () => b.dataset.x === 'notes' ? openNotes() : openIncidents());
@@ -14048,7 +14101,7 @@ mergeInto = function (other) { _mergeIntoCore(other); mergeExtraFrom(other); };
 
 
 /* ---------- menu / settings ---------- */
-/* v72: build version from the document title (shell.html v94),
+/* v72: build version from the document title (shell.html v95),
    shown in the menu and このゲームについて so the player can tell
    whether the phone is running the latest build or a cached one. */
 function gameVersion() { return (document.title.match(/版\s*(v[0-9]+[a-z]*)/) || [])[1] || ''; }
@@ -14106,7 +14159,7 @@ function openMenu() {
 function openAbout() {
   const checked = (LINKS.checkedAt || '').slice(0, 10);
   // v21: the build version is already in the document title (shell.html
-  // v94); show it here so a player can identify what they are
+  // v95); show it here so a player can identify what they are
   // running. If the placeholder was never substituted, show nothing
   // rather than a made-up version.
   const ver = gameVersion();
@@ -15546,7 +15599,10 @@ const V7LEARN = (() => {
       // その語尾が無く、内容を読まず語尾だけで正解を選べた（実測:
       // 全1,867件×seen0〜7の関係問い3,884問すべてで、語尾の無い唯一の
       // 選択肢が正解＝100%）。正解も同じ語尾・同じ19字にそろえる。
-      return { id, type, q: '「' + it.n + '」に関わる会社「' + c[0] + '」について、この記録から言えるのはどれ？',
+      // v95候補 順2: 正解時歩行を聞いた会社へ接続するため、対象会社の
+      // slug・表示名を内部項目として返す（画面表示・出題・記録には影響
+      // しない。表示名は問題文に既出のものだけを歩行文言に使う）
+      return { id, type, coSlug: c[2], coName: c[0], q: '「' + it.n + '」に関わる会社「' + c[0] + '」について、この記録から言えるのはどれ？',
         opts: shuf7([{ t: '事業内容の分類で関わると記録されている', ok: true }, ...wrong.map(t => ({ t, ok: false }))]),
         fact: '言えるのは「事業内容の分類で関わると記録されている」までです。届けていること、作っていること、取引や優劣は、この記録からは言えません。根拠は企業カードの事業文と関係区分で確かめられます。' };
     }
@@ -15587,7 +15643,7 @@ const V7LEARN = (() => {
       // v66-B: ものの名前に会社名が入っている2件（水道機工・東北電力）は
       // 問題文に正解の会社名が書かれてしまうため、会社問いは出さず業種問いへ回す。
       const nameLeak = it.c.some(c => { const nm = c[0].replace(/^(株式会社|\(株\))|（株）$/g, '').trim(); return nm.length >= 3 && it.n.includes(nm); });
-      if (wrong.length >= 2 && !nameLeak) return { id, type, q: '「' + it.n + '」に関わる会社として記録されているのは？',
+      if (wrong.length >= 2 && !nameLeak) return { id, type, coSlug: it.c[coIdx][2], coName: it.c[coIdx][0], q: '「' + it.n + '」に関わる会社として記録されているのは？',
         opts: shuf7([{ t: it.c[coIdx][0], ok: true }, ...wrong.map(s => ({ t: COMPANIES.get(s).name, ok: false }))]),
         fact: '「' + it.n + '」に関わる会社は' + it.c.map(c => c[0]).join('・') + 'です（事業内容に基づく分類）。ほかの選択肢は、別のものから見つけた会社です。' };
     }
@@ -15640,33 +15696,53 @@ const V7LEARN = (() => {
   // 「今回はやめる」しか選べなかった。後回しは出題数に数えず、罰もない
   // （メモリのみ。再読込で順序は戻る）。
   let reviewPostponed = [];
-  /* v93候補 順2「復習の正解で歩行」: 報告想起の正解時歩行（v91・
-     analysis-v90-next.md §2.1）と同じ規則を、思い出す練習の正解時にも
-     足す。思い出した知識が次の歩行先を変える接点を、報告のついで
-     だけでなく復習そのものにも置く。候補は同じ大分類・未発見・
-     他施設優先（無ければ同施設の別棚）・routeSteps 最寄りの棚で、
-     大分類「サービス」は広すぎるため出さない（nextSteps・報告想起の
-     除外と統一）。未発見ものの名前は出さず、施設名・棚名・距離だけを
+  /* v93候補 順2「復習の正解で歩行」＋v95候補 順2（analysis-v94-next.md
+     §2.2）: 報告想起（v91）と復習（v93）の正解時歩行はほぼ同一の複製
+     だったため、ここ1本（reviewWalk）に統合し、両方から呼ぶ。歩行先は
+     聞いた知識に接続する: 会社・関係の問いは、その会社が事業内容の分類で
+     関わると記録されている未発見ものがある棚 → 無ければ従来の大分類。
+     業種の問いは同業種 → 同大分類。場所の問いは思い出した施設の未発見棚
+     → 同大分類。大分類「サービス」は大分類の段だけ出さず、会社・同業種・
+     場所の段で候補があれば出す（候補が十分に絞れるため）。各段とも
+     他施設優先（無ければ同施設の別棚。場所の段だけ思い出した施設そのもの）
+     ・routeSteps 最寄り。未発見ものの名前は出さず、施設名・棚名・距離だけを
      示し、棚名・施設名にその棚の未発見ものの名前が含まれる場合は
-     safeLabel で伏せる。誤答・後回し・やめる場合は出さない
-     （誤答はカード再表示のみで、どちらにも次の一手がある形）。
-     報酬・罰・スコア化はしない。歩行先の計算は読み取りのみで、
-     復習の間隔・1日5問上限・出題順・seen/stage には触れない
-     （回答の記録は answerReview が済ませたあとにだけ呼ぶ）。
+     safeLabel で伏せる。会社名は問題文・解説文に既出のもの（Q.coName）
+     だけ使い、関係の文言は「事業内容の分類で関わると記録されている」
+     範囲に留める（納入・取引・製造を示さない）。誤答・後回し・やめる・
+     スキップの場合は呼び出し側で出さない。報酬・罰・スコア化はしない。
+     歩行先の計算は読み取りのみで、tracked／trackedExplicit、復習の
+     間隔・1日5問上限・出題順・seen/stage、報告確定には触れない。
      棚単位に重複排除してから routeSteps で測る（pickNear は他施設を
-     一律距離として扱い、入口から遠い棚を選ぶため使わない）。 */
-  function reviewWalk(it) {
+     一律距離として扱い、入口から遠い棚を選ぶため使わない）。
+     返り値 head/note は歩行ボタンの文言、still() は押下時にその棚へ
+     まだ未発見の該当ものが残っているかの再確認（両呼び出しで共通）。 */
+  function reviewWalk(it, Q) {
     if (!it) return null;
     const fam = indFamily(it.meta.ind);
-    if (!fam || fam === 'サービス') return null;
     const mySpot = spotOf(it.id);
-    const shelves = new Map();
-    for (const x of ITEMS) {
-      if (S.foundSet.has(x.id) || indFamily(x.meta.ind) !== fam) continue;
-      const sp = spotOf(x.id);
-      if (sp && !shelves.has(sp.id)) shelves.set(sp.id, { map: x.k, spot: sp });
-    }
-    const all = [...shelves.values()];
+    const type = Q && Q.type;
+    const tiers = [];
+    if ((type === 'relation' || type === 'company') && Q.coSlug && Q.coName)
+      tiers.push({ kind: 'company',
+        match: x => x.c.some(c => c[2] === Q.coSlug),
+        head: '「' + Q.coName + '」が事業内容の分類で関わると記録されている、まだ見ていないものがある棚へ歩く',
+        note: '（関わりは事業内容の分類に基づく記録です）' });
+    else if (type === 'industry' && it.meta.ind && it.meta.ind !== '—')
+      tiers.push({ kind: 'industry',
+        match: x => x.meta.ind === it.meta.ind,
+        head: '同じ業種（' + it.meta.ind + '）の、まだ見ていないものがある棚へ歩く',
+        note: '（業種・大分類は表示上の分類です）' });
+    else if (type === 'place')
+      tiers.push({ kind: 'place', samePlace: true,
+        match: x => x.k === it.k,
+        head: '思い出した場所で、まだ見ていないものがある棚へ歩く',
+        note: '' });
+    if (fam && fam !== 'サービス')
+      tiers.push({ kind: 'family',
+        match: x => indFamily(x.meta.ind) === fam,
+        head: '同じ大分類（' + fam + '）の、まだ見ていないものがある棚へ歩く',
+        note: '（大分類は業種名からの表示上の分類です）' });
     const nearest = pool => {
       let best = null;
       for (const d of pool) {
@@ -15679,19 +15755,35 @@ const V7LEARN = (() => {
       }
       return best;
     };
-    // 他施設を優先し、他施設に到達できる候補が無ければ同施設の別棚へ落とす
-    const best = nearest(all.filter(d => d.map !== it.k)) ||
-      nearest(all.filter(d => d.map === it.k && (!mySpot || d.spot.id !== mySpot.id)));
-    if (!best) return null;
-    let shelf = spotShort(best.spot), place = PLACE_NAME[best.map];
-    for (const id of best.spot.items || []) {
-      if (S.foundSet.has(id)) continue;
-      const u = ITEM.get(id);
-      if (u) { shelf = safeLabel(shelf, u); place = safeLabel(place, u); }
+    for (const tier of tiers) {
+      const shelves = new Map();
+      for (const x of ITEMS) {
+        if (S.foundSet.has(x.id) || !tier.match(x)) continue;
+        const sp = spotOf(x.id);
+        if (sp && !shelves.has(sp.id)) shelves.set(sp.id, { map: x.k, spot: sp });
+      }
+      const all = [...shelves.values()];
+      // 他施設を優先し、他施設に到達できる候補が無ければ同施設の別棚へ
+      // 落とす。場所の段だけは思い出した施設そのものへ戻す（元の棚も含む）
+      const best = tier.samePlace ? nearest(all)
+        : nearest(all.filter(d => d.map !== it.k)) ||
+          nearest(all.filter(d => d.map === it.k && (!mySpot || d.spot.id !== mySpot.id)));
+      if (!best) continue;
+      let shelf = spotShort(best.spot), place = PLACE_NAME[best.map];
+      for (const id of best.spot.items || []) {
+        if (S.foundSet.has(id)) continue;
+        const u = ITEM.get(id);
+        if (u) { shelf = safeLabel(shelf, u); place = safeLabel(place, u); }
+      }
+      const dist = typeof distText === 'function' ? distText(best.steps)
+        : best.steps > 2 ? '約' + best.steps + '歩' : 'すぐそこ';
+      const spot = best.spot, match = tier.match;
+      return { map: best.map, spot, fam, kind: tier.kind, head: tier.head,
+        note: tier.note, shelf, place, dist,
+        still: () => (spot.items || []).some(id => !S.foundSet.has(id) &&
+          ITEM.has(id) && match(ITEM.get(id))) };
     }
-    const dist = typeof distText === 'function' ? distText(best.steps)
-      : best.steps > 2 ? '約' + best.steps + '歩' : 'すぐそこ';
-    return { map: best.map, spot: best.spot, fam, shelf, place, dist };
+    return null;
   }
   function openReview() {
     const due = dueReviews(), left = sessionLeft();
@@ -15733,22 +15825,22 @@ const V7LEARN = (() => {
       el.querySelector('[data-skip]').hidden = true;
       if (postponeBtn) postponeBtn.hidden = true;
       const f = el.querySelector('.qf'); f.hidden = false;
-      // v93候補 順2: 正解時のみ歩行ボタンを1つ（カード再表示は副ボタン
-      // として残す）。誤答時は現行どおりカードのみ。歩行は routeTo 流用で
+      // v93候補 順2＋v95候補 順2: 正解時のみ歩行ボタンを1つ（カード
+      // 再表示は副ボタンとして残す）。誤答時は現行どおりカードのみ。
+      // 歩行先は聞いた知識（会社・業種・場所）に接続し、文言は
+      // reviewWalk の head/note を使う。歩行は routeTo 流用で
       // tracked／trackedExplicit は変えない。残りの今日の分は、歩いて
       // 離れても sessionLeft に残り、別の機会に続けられる。
       let walk = null;
-      try { walk = o.ok ? reviewWalk(it) : null; }
+      try { walk = o.ok ? reviewWalk(it, Q) : null; }
       catch (_) { walk = null; /* 歩行先が引けなくても解説とカードは出す */ }
       f.innerHTML = '<b>' + (o.ok ? '思い出せました。' : 'ここで確かめ直しましょう。') + '</b>' + esc7(Q.fact) +
-        (walk ? '<button class="big" data-review-walk>同じ大分類（' + esc7(walk.fam) + '）の、まだ見ていないものがある棚へ歩く<small>' +
+        (walk ? '<button class="big" data-review-walk>' + esc7(walk.head) + '<small>' +
           esc7(walk.place) + '・' + esc7(walk.shelf) + (walk.dist ? '・' + esc7(walk.dist) : '') +
-          '（大分類は業種名からの表示上の分類です）</small></button>' : '') +
+          esc7(walk.note) + '</small></button>' : '') +
         '<button class="sub" data-card>「' + esc7(it.n) + '」のカードをもう一度見る</button>';
       if (walk) f.querySelector('[data-review-walk]').onclick = () => {
-        const still = (walk.spot.items || []).some(id => !S.foundSet.has(id) &&
-          ITEM.has(id) && indFamily(ITEM.get(id).meta.ind) === walk.fam);
-        if (still) routeTo({ map: walk.map, spot: walk.spot });
+        if (!walk.still || walk.still()) routeTo({ map: walk.map, spot: walk.spot });
         else toast('その棚のものは、もう調べ終えています。', 2000);
       };
       f.querySelector('[data-card]').onclick = () => { openItemCard(Q.id);
@@ -16035,18 +16127,40 @@ const V7LEARN = (() => {
   }
   function checkSetComplete() {
     const v = st();
-    // 生成44種も毎発見時に判定する（8件×50種の走査は軽い）。完了トーストは
-    // cur のときだけ（従来どおり）。v91 の toastImportant（game.js 公開）が
-    // あればキューに寄せ、区切り通知等に上書きされて消えないようにする
-    // （done 記録で再発火しないため onShow 消費は不要、key で重複だけ防ぐ）。
+    // 生成44種も毎発見時に判定する（8件×50種の走査は軽い）。
+    // v95候補 順4（analysis-v94-next.md §2.4）: 完了通知は cur・非cur を
+    // 問わず、1回の発見でそろった分をまとめて1件だけ出す（固定と生成は
+    // 対象が重なり、同時に複数種そろうことがあるため）。文言はそろった
+    // セット名（複数なら件数と代表名）と、次に提示されるセットがあれば
+    // その名前1件まで（cur への自動設定はしない。選ぶのはプレイヤー）。
+    // 全セット完了時（提示先が無いとき）は次提示の文言を出さない。
+    // v91 の toastImportant（game.js 公開）があればキューに寄せ、区切り
+    // 通知等に上書きされて消えないようにする（done 記録で再発火しない
+    // ため onShow 消費は不要、key で重複だけ防ぐ）。done・cur・提示選定・
+    // セーブ形式は不変、新規状態なし。発見カードの次の一手は変えない。
+    const newly = [];
     for (const s of SETS.concat(GEN_SETS)) if (!v.sets.done[s.id] && setProgress(s).found === s.items.length) {
       v.sets.done[s.id] = Date.now();
-      if (v.sets.cur === s.id) { v.sets.cur = null; // v33-B: 完了した調査中表示を残さない
-        const html = '<b>調査セット「' + esc7(s.title) + '」がそろいました。</b><br><small>七海「小さな輪が閉じたね。ほかのセットも、図鑑から選べるよ。」</small>';
-        if (typeof toastImportant === 'function') toastImportant(html, 3600, null, 'setDone_' + s.id);
-        else toast(html, 3600); }
-      save();
+      if (v.sets.cur === s.id) v.sets.cur = null; // v33-B: 完了した調査中表示を残さない
+      newly.push(s);
     }
+    if (!newly.length) return;
+    save();
+    const head = newly.length === 1
+      ? '調査セット「' + esc7(newly[0].title) + '」がそろいました。'
+      : '調査セットが' + newly.length + '件そろいました（「' + esc7(newly[0].title) + '」ほか）。';
+    // 次に提示されるセット（固定・生成を通した掲示板選定の先頭）。
+    // 調査中が続いている場合はそれが先頭になるため、「次」ではなく
+    // 調査中がそのままである旨を伝える。提示先が無ければ何も足さない。
+    const next = boardSetPick();
+    const nextText = !next ? ''
+      : next.x.id === v.sets.cur
+        ? '調査中の「' + esc7(next.x.title) + '」はそのままです。ほかのセットは、図鑑・掲示板から選べます。'
+        : '次に提示されるのは「' + esc7(next.x.title) + '」です。図鑑・掲示板から選べます。';
+    const html = '<b>' + head + '</b><br><small>七海「小さな輪が閉じたね。」' + nextText + '</small>';
+    const key = 'setDone_' + newly.map(s => s.id).join('_');
+    if (typeof toastImportant === 'function') toastImportant(html, 3600, null, key);
+    else toast(html, 3600);
   }
   return { shuf7, openSelfRecords, registerReview, backfillReview, dueReviews, sessionLeft, reviewQuestion, answerReview, reviewWalk, openReview, openSelfExplain, VALUES, openValues, VERBS, openCareerVerbs, SETS, GEN_SETS, setById, presentedGenSets, boardSetPick, setProgress, openSets, checkSetComplete };
 })();
@@ -16760,8 +16874,32 @@ const V7CO = (() => {
     for (const inc of V7.solvedIncidents()) if (!areas.some(a => a.area === inc.area)) areas.push({ area: inc.area, inc });
     const revisit = areas.map(a => ({ ...a, left: ITEMS.filter(it => it.k === a.area && !S.foundSet.has(it.id)).map(it => it.id) }))
       .filter(a => a.left.length).sort((x, y) => x.left.length - y.left.length || x.area.localeCompare(y.area)).slice(0, 2);
+    // v95候補 順3（analysis-v94-next.md §2.3）: 再訪の棚選びだけ pickNear
+    // （他施設を一律距離として扱う）が残っていたため、掲示板「まだ調べて
+    // いない施設」・想起歩行と同じく routeSteps 基準にする。棚単位に
+    // 重複排除してから測り、押下時点の未発見で選び直す。到達不能・
+    // 残りなしは従来の toast 文言に落とす。文言・行数・並び順は不変。
+    const revisitGo = a => () => {
+      const shelves = new Map();
+      for (const id of a.left) {
+        if (S.foundSet.has(id) || !ITEM.has(id)) continue;
+        const sp = spotOf(id);
+        if (sp && !shelves.has(sp.id)) shelves.set(sp.id, { map: ITEM.get(id).k, spot: sp });
+      }
+      let best = null;
+      for (const d of shelves.values()) {
+        const steps = routeSteps(d);
+        if (steps == null || !isFinite(steps)) continue;
+        if (!best || steps < best.steps ||
+            (steps === best.steps && (d.spot.y - best.spot.y || d.spot.x - best.spot.x ||
+              String(d.spot.id).localeCompare(String(best.spot.id))) < 0))
+          best = { map: d.map, spot: d.spot, steps };
+      }
+      if (best) routeTo({ map: best.map, spot: best.spot });
+      else toast('この施設の棚は、すべて見ました。', 1800);
+    };
     for (const a of revisit) out.push({ kind: '再訪', t: '事件「' + a.inc.title + '」のあった' + PLACE_NAME[a.area] + 'に、まだ見ていないものが ' + a.left.length + '件',
-      sub: '残りが少ない施設から出しています。直したあとの棚を、もう一度歩いてみよう。', go: () => { const c = pickNear(a.left, false, a.area); if (c) routeTo({ map: c.it.k, spot: c.sp }); else toast('この施設の棚は、すべて見ました。', 1800); } });
+      sub: '残りが少ない施設から出しています。直したあとの棚を、もう一度歩いてみよう。', go: revisitGo(a) });
     // 比較: 見つけた会社のうち、同じ業種の分類の2社
     const byInd = new Map();
     for (const slug of foundCompanies()) { const e = V7CO.coIndex().get(slug); if (!e) continue;
@@ -16956,57 +17094,16 @@ const V7CO = (() => {
      reviewQuestion を流用し、回答記録は extra.v7.reportRecall に新設する
      （既存復習の1日5問枠・seen・stage・期限・メダル進捗は不変）。
      集計（件数・正答率）は表示しない。
-     v91候補（analysis-v90-next.md §2.1）: 正解時のみ、同じ大分類の
-     未発見ものがある棚への歩行ボタンを1つ足す（誤答はカードのみ、
-     スキップは出さない。報酬・罰・スコア化なし）。報告確定・復習枠・
+     v91候補（analysis-v90-next.md §2.1）＋v95候補 順2: 正解時のみ、
+     聞いた知識（会社・業種、無ければ同じ大分類）に接続する未発見棚への
+     歩行ボタンを1つ足す（誤答はカードのみ、スキップは出さない。
+     報酬・罰・スコア化なし）。報告確定・復習枠・
      seen/stage は不変で、歩行は routeTo 流用、tracked／
      trackedExplicit は変えない。
      既知の妥協（D5）: 次の依頼ピックは想起箱より上にあるため、ピックを
      先に押すと想起は無回答のまま消費される。順序は変えない。 */
-  // 正解時の歩行先: 同じ大分類・未発見・他施設優先（無ければ同施設の
-  // 別棚）・routeSteps 最寄りの棚。大分類「サービス」は広すぎるため
-  // nextSteps の業種ステップと同じく出さない。候補が無ければ null。
-  // 棚単位に重複排除してから routeSteps で測る（pickNear は他施設を
-  // 一律距離として扱い、入口から遠い棚を選ぶため使わない）。
-  function reportRecallWalk(it) {
-    const fam = indFamily(it.meta.ind);
-    if (!fam || fam === 'サービス') return null;
-    const mySpot = spotOf(it.id);
-    const shelves = new Map();
-    for (const x of ITEMS) {
-      if (S.foundSet.has(x.id) || indFamily(x.meta.ind) !== fam) continue;
-      const sp = spotOf(x.id);
-      if (sp && !shelves.has(sp.id)) shelves.set(sp.id, { map: x.k, spot: sp });
-    }
-    const all = [...shelves.values()];
-    const nearest = pool => {
-      let best = null;
-      for (const d of pool) {
-        const steps = routeSteps(d);
-        if (steps == null || !isFinite(steps)) continue;
-        if (!best || steps < best.steps ||
-            (steps === best.steps && (d.spot.y - best.spot.y || d.spot.x - best.spot.x ||
-              String(d.spot.id).localeCompare(String(best.spot.id))) < 0))
-          best = { map: d.map, spot: d.spot, steps };
-      }
-      return best;
-    };
-    // 他施設を優先し、他施設に到達できる候補が無ければ同施設の別棚へ落とす
-    const best = nearest(all.filter(d => d.map !== it.k)) ||
-      nearest(all.filter(d => d.map === it.k && (!mySpot || d.spot.id !== mySpot.id)));
-    if (!best) return null;
-    // 未発見ものの名前は出さない。棚名・施設名にその棚の未発見ものの
-    // 名前が含まれる場合は伏せる（調査セットの未発見行と同じ safeLabel）。
-    let shelf = spotShort(best.spot), place = PLACE_NAME[best.map];
-    for (const id of best.spot.items || []) {
-      if (S.foundSet.has(id)) continue;
-      const u = ITEM.get(id);
-      if (u) { shelf = safeLabel(shelf, u); place = safeLabel(place, u); }
-    }
-    const dist = typeof distText === 'function' ? distText(best.steps)
-      : best.steps > 2 ? '約' + best.steps + '歩' : 'すぐそこ';
-    return { map: best.map, spot: best.spot, fam, shelf, place, dist };
-  }
+  // 正解時の歩行先は V7LEARN.reviewWalk へ統合済み（v95候補 順2。
+  // 会社・業種・場所の知識接続と大分類へのフォールバックはそちら）。
   function insertReportRecall(p, qs, nxt) {
     try {
       const el = $('sheet');
@@ -17079,23 +17176,23 @@ const V7CO = (() => {
         sfx(o.ok ? 'accept' : 'none');
         const skip = box.querySelector('[data-rskip]'); if (skip) skip.hidden = true;
         const f = box.querySelector('.qf'); f.hidden = false;
-        // v91候補（§2.1）: 正解時のみ歩行ボタンを1つ（カード再表示は
-        // 副ボタンとして残す）。誤答時は現行どおりカードのみ。文言に
-        // 未発見ものの名前は出さず、施設名・棚名・距離だけを示す。
+        // v91候補（§2.1）＋v95候補 順2: 正解時のみ歩行ボタンを1つ
+        // （カード再表示は副ボタンとして残す）。誤答時は現行どおり
+        // カードのみ、スキップでは出さない。歩行先は復習と共通の
+        // reviewWalk で聞いた知識（会社・業種）に接続し、文言は
+        // head/note を使う。未発見ものの名前は出さない。
         let walk = null;
-        try { walk = o.ok ? reportRecallWalk(ITEM.get(Q.id)) : null; }
+        try { walk = o.ok ? V7LEARN.reviewWalk(ITEM.get(Q.id), Q) : null; }
         catch (_) { walk = null; /* 歩行先が引けなくても解説とカードは出す */ }
         f.innerHTML = '<b>' + (o.ok ? '思い出せました。' : 'ここで確かめ直しましょう。') + '</b>' + esc7(Q.fact) +
-          (walk ? '<button class="big" data-rwalk>同じ大分類（' + esc7(walk.fam) + '）の、まだ見ていないものがある棚へ歩く<small>' +
+          (walk ? '<button class="big" data-rwalk>' + esc7(walk.head) + '<small>' +
             esc7(walk.place) + '・' + esc7(walk.shelf) + (walk.dist ? '・' + esc7(walk.dist) : '') +
-            '（大分類は業種名からの表示上の分類です）</small></button>' : '') +
+            esc7(walk.note) + '</small></button>' : '') +
           '<button class="sub" data-rcard>「' + esc7(ITEM.get(Q.id).n) + '」のカードをもう一度見る</button>';
         if (walk) f.querySelector('[data-rwalk]').onclick = () => {
           // 歩行は routeTo 流用。tracked／trackedExplicit は変えない
           // （次の依頼ピックで選んだ案内を上書きしない）。
-          const still = (walk.spot.items || []).some(id => !S.foundSet.has(id) &&
-            ITEM.has(id) && indFamily(ITEM.get(id).meta.ind) === walk.fam);
-          if (still) routeTo({ map: walk.map, spot: walk.spot });
+          if (!walk.still || walk.still()) routeTo({ map: walk.map, spot: walk.spot });
           else toast('その棚のものは、もう調べ終えています。', 2000);
         };
         f.querySelector('[data-rcard]').onclick = () => { openItemCard(Q.id);
@@ -17434,11 +17531,39 @@ const V7CO = (() => {
     const dueN = V7LEARN.dueReviews().length, dueLeft = V7LEARN.sessionLeft();
     const dueLine = dueN && dueLeft
       ? '<p>思い出す練習が、今日は最大' + Math.min(dueLeft, dueN) + '問あります</p>' : '';
+    // v95候補 順3（analysis-v94-next.md §2.3）: 調査中セットがあるとき
+    // だけ、目的行の下（復習行と同じ位置）に1行足す。セット名・進捗・
+    // 案内先の施設名（curSetGuide の行き先。引けなければ施設名は出さない）。
+    // cur が完了済み・未知IDのときは出さない。目的行は置き換えない。
+    let setLine = '';
+    try {
+      const curSet = v.sets.cur ? V7LEARN.setById(v.sets.cur) : null;
+      if (curSet) {
+        const p = V7LEARN.setProgress(curSet);
+        if (p.found < p.total) {
+          let guidePlace = '';
+          if (typeof curSetGuide === 'function') {
+            const cg = curSetGuide();
+            if (cg && cg.set && cg.set.id === curSet.id && cg.it) guidePlace = PLACE_NAME[cg.it.k] || '';
+          }
+          setLine = '<p>調査中：「' + esc7(curSet.title) + '」' + p.found + ' / ' + p.total + '件' +
+            (guidePlace ? '（次は' + esc7(guidePlace) + 'の棚が案内先です）' : '') + '</p>';
+        }
+      }
+    } catch (_) { setLine = ''; /* 調査中行が引けなくても recap 本体は出す */ }
+    // 掲示板が解禁済みで未到達（firstBoardAt 未記録かつスレッド利用跡
+    // なし）のときだけ、メニューに手がかりがある旨を短く添える。
+    // 解禁通知は1回限り（v92）のため、逃すと存在に気づけない。
+    // 催促にはせず、到達後は出さない。
+    const boardLine = boardOpenable() &&
+      !(S.extra.beta && typeof S.extra.beta.firstBoardAt === 'number' && S.extra.beta.firstBoardAt > 0) &&
+      !v.boardCmp && !v.boardVal
+      ? '<p>メニューに「' + esc7(boardTitle()) + '」の手がかりがあります</p>' : '';
     // v8: 「あらすじ」が目的の行と同じ文の繰り返しだったので、物語の進み具合を出す
     const gap = v.recapGapDays >= 1 ? '<p>前回から約' + v.recapGapDays + '日ぶりです。あらすじ：「夕方のバトン」の事件 ' + solvedN + ' / ' + totalN + '件を解決' + (v.finale ? '、終章まで見ました' : '') + '。</p>' : '';
     return '<div class="recap"><b>前回のつづき</b>' + gap +
       '<p>現在地：' + esc7(P.map === 'town' ? V7.districtName() : PLACE_NAME[P.map]) + '・' + V7.clockText() + '</p>' +
-      '<p>目的：' + esc7(objective) + '</p>' + dueLine +
+      '<p>目的：' + esc7(objective) + '</p>' + dueLine + setLine + boardLine +
       (recent.length ? '<p>最近見つけたもの：' + recent.map(esc7).join('・') + '</p>' : '') +
       '<p>保存した会社 ' + bmList().length + '社' + (v.lastEvent ? '・最後の出来事：' + esc7(v.lastEvent) : '') + '</p></div>';
   }
