@@ -10,7 +10,7 @@
 <meta property="og:description" content="いつもの夕方の街に、知らない日本がある。ものから企業を発見し、街の問題を知識で解決する学習ゲーム。">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%232A1A0A%27/%3E%3Ccircle cx=%2744%27 cy=%2720%27 r=%2710%27 fill=%27%23E37D25%27/%3E%3Crect x=%2710%27 y=%2734%27 width=%2744%27 height=%2720%27 fill=%27%23F7EBDC%27/%3E%3C/svg%3E">
-<title>日ノ本市 レトロRPG 版 v93</title>
+<title>日ノ本市 レトロRPG 版 v94</title>
 <style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
 :root{--ol:#311F05;--cream:#F7EBDC;--creamD:#E6D3B8;--or:#E37D25;--orL:#F29A45;--yl:#EFC75E;--gr:#3F8F6A;--dk:#2A1A0A;--ink:#311F05;--mute:#6B543A;--safeB:env(safe-area-inset-bottom,0px);--safeT:env(safe-area-inset-top,0px)}
@@ -34,7 +34,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .hud-pill b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hud-pill small{font-size:12px;color:var(--mute);font-weight:700;white-space:nowrap}
 #quest{align-self:flex-start;text-align:left;padding:5px 10px 6px;max-width:100%;min-height:44px;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
-#quest .qk{grid-row:span 2;font-size:11px;font-weight:900;background:var(--yl);border:2px solid var(--ol);border-radius:4px;padding:2px 5px}
+#quest .qk{grid-row:span 2;font-size:11px;font-weight:900;background:var(--yl);border:2px solid var(--ol);border-radius:4px;padding:2px 5px;white-space:nowrap}
 #quest.q-ready .qk{background:var(--or)}
 #quest b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #quest small{font-size:12px;color:var(--mute);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -983,8 +983,8 @@ body.pad-0{--padScale:.82}body.pad-1{--padScale:1}body.pad-2{--padScale:1.18}bod
   </div>
   <div id="fatal" hidden role="alert"><h2>うまく表示できませんでした</h2><p></p><code></code><button onclick="location.reload()" class="big">再読み込みする</button></div>
   <noscript><p style="color:#F7EBDC;padding:24px;line-height:1.8">このゲームにはJavaScriptが必要です。ブラウザの設定でJavaScriptを有効にして、再読み込みしてください。</p></noscript>
-  <!-- v52-C 容量表示: 約16.1MB は preview-v93-390.html 実測
-       16,105,680 bytes（16.1MB）に一致（v88で写真188枚448px WebP q70
+  <!-- v52-C 容量表示: 約16.1MB は preview-v94-390.html 実測
+       16,118,638 bytes（16.1MB）に一致（v88で写真188枚448px WebP q70
        ＋ロゴアトラス75%化）。統合担当は build 後の実ファイル
        サイズ/1,000,000 を小数1桁に丸めてこの数値だけ更新すること
        （verify.mjs が実サイズとの差0.6MB未満を検査する）。 -->
@@ -10947,8 +10947,33 @@ function drawLabels(m) {
 }
 /* guidance: one target, matching the HUD quest (analysis 08 P0-1/P0-3: arrow + distance at the edge) */
 const GUIDE = { x: null, y: null, spot: null, label: '' };
+/* v93候補 順1: 調査中（cur）の案内実効化。v92で提示・掲示板には効くように
+   なったが、案内（GUIDE/HUD/次の一手）は cur を見ておらず、「このセットを
+   調査する」を押しても次の一手が変わらなかった（analysis-v90-next.md D6残件）。
+   事件・依頼の案内は従来どおり優先し、cur は (a)追跡依頼が無いときの案内先、
+   (b)依頼施設内／全街依頼で棚を選ぶときの優先、(c)HUDチップと発見カードの
+   次の一手、に効かせる。状態は既存 extra.v7.sets.cur を読むだけ（新規状態なし、
+   SAVE_V不変）。セット定義は v7.js の V7LEARN.setById が正で、ここでは複製しない。
+   game.js は v7.js より前に連結されるため、未初期化（TDZ）の間は null を返す。
+   未発見ものの名前は出さない（施設名・棚の位置だけ）。 */
+function curSetGuide() {
+  try {
+    const id = S.extra && S.extra.v7 && S.extra.v7.sets && S.extra.v7.sets.cur;
+    if (!id || typeof V7LEARN === 'undefined' || !V7LEARN.setById) return null;
+    const set = V7LEARN.setById(id); if (!set || !Array.isArray(set.items)) return null;
+    const left = set.items.filter(iid => !S.foundSet.has(iid));
+    if (!left.length) return null;
+    const cand = left.map(iid => ({ it: ITEM.get(iid), sp: spotOf(iid) })).filter(c => c.it && c.sp)
+      .sort((a, b) => ((b.it.k === P.map) - (a.it.k === P.map)) ||
+        (Math.abs(a.sp.x + .5 - P.x) + Math.abs(a.sp.y - P.y)) - (Math.abs(b.sp.x + .5 - P.x) + Math.abs(b.sp.y - P.y)) ||
+        a.it.id.localeCompare(b.it.id));
+    if (!cand.length) return null;
+    return { set, left: left.length, total: set.items.length, it: cand[0].it, sp: cand[0].sp,
+      inMap: cand.find(c => c.it.k === P.map) || null };
+  } catch (_) { return null; }
+}
 function computeGuideTarget() {
-  GUIDE.x = null; GUIDE.steps = null; GUIDE.distText = ''; GUIDE.dirText = ''; GUIDE.spot = null; GUIDE.viaExit = false; GUIDE.incident = null;
+  GUIDE.x = null; GUIDE.steps = null; GUIDE.distText = ''; GUIDE.dirText = ''; GUIDE.spot = null; GUIDE.viaExit = false; GUIDE.incident = null; GUIDE.set = null;
   const q = trackedQuest(), m = cur();
   const toPlaceDoor = place => { const d = placeDoorTile(place); return d ? [d[0], d[1]] : null; };
   const toExit = label => { const ex = nearestExitTile(m); GUIDE.x = ex ? ex[0] : m.W / 2; GUIDE.y = ex ? ex[1] : m.H - 1; GUIDE.label = label; GUIDE.viaExit = true; };
@@ -10972,11 +10997,22 @@ function computeGuideTarget() {
     }
     if (toPerson(gv)) return;
   }
-  if (!q) return; const st = questState(q);
+  const cg = curSetGuide();
+  const guideToCur = () => { // cur の残りへ案内する（同じ施設なら棚、街なら入口、他施設なら出口）
+    if (!cg) return false;
+    GUIDE.set = cg.set.id;
+    if (P.map === cg.it.k) { GUIDE.spot = cg.sp; GUIDE.x = cg.sp.x + .5; GUIDE.y = cg.sp.y; GUIDE.label = '調査中の棚'; }
+    else if (P.map === 'town') { const d = toPlaceDoor(cg.it.k); if (!d) { GUIDE.set = null; return false; } [GUIDE.x, GUIDE.y] = d; GUIDE.label = PLACE_NAME[cg.it.k]; }
+    else { toExit(PLACE_NAME[cg.it.k] + 'へ'); }
+    return true;
+  };
+  const curShelfHere = () => cg && cg.inMap ? cg.inMap.sp : null;
+  if (!q) { guideToCur(); return; } const st = questState(q);
   const giver = GIVER_OF_ROLE.get(q.from);
   if (st === 'open' && q.place && P.map === q.place) {
     // v5 first-30: chose あとで and walked in anyway — guide to the shelf, not back to the giver
-    const sp = nearestOpenSpot(m); if (sp) { GUIDE.spot = sp; GUIDE.x = sp.x + .5; GUIDE.y = sp.y; GUIDE.label = 'まだ調べていない棚'; } return;
+    const csp = curShelfHere(), sp = csp || nearestOpenSpot(m);
+    if (sp) { GUIDE.spot = sp; GUIDE.x = sp.x + .5; GUIDE.y = sp.y; GUIDE.label = csp ? '調査中の棚' : 'まだ調べていない棚'; if (csp) GUIDE.set = cg.set.id; } return;
   }
   if (st === 'open' || st === 'ready') {
     if (!giver) return;
@@ -10985,12 +11021,12 @@ function computeGuideTarget() {
     else { toExit(giver.name + 'さんへ'); }
   } else if (st === 'active') {
     const place = q.place;
-    if (!place) { // all-town quest: nearest place with unexplored things
-      if (P.map !== 'town') { const sp = nearestOpenSpot(m); if (sp) { GUIDE.spot = sp; GUIDE.x = sp.x + .5; GUIDE.y = sp.y; GUIDE.label = 'まだ調べていない棚'; } }
-      else { const c = pickOtherPlace(null), d = c && toPlaceDoor(c.k); if (d) { [GUIDE.x, GUIDE.y] = d; GUIDE.label = PLACE_NAME[c.k]; } } // v4: never an empty guide in town
+    if (!place) { // all-town quest: 調査中セットの残りがあればそこへ、無ければ nearest place with unexplored things
+      if (P.map !== 'town') { const csp = curShelfHere(), sp = csp || nearestOpenSpot(m); if (sp) { GUIDE.spot = sp; GUIDE.x = sp.x + .5; GUIDE.y = sp.y; GUIDE.label = csp ? '調査中の棚' : 'まだ調べていない棚'; if (csp) GUIDE.set = cg.set.id; } }
+      else if (!guideToCur()) { const c = pickOtherPlace(null), d = c && toPlaceDoor(c.k); if (d) { [GUIDE.x, GUIDE.y] = d; GUIDE.label = PLACE_NAME[c.k]; } } // v4: never an empty guide in town
       return;
     }
-    if (P.map === place) { const sp = nearestOpenSpot(m); if (sp) { GUIDE.spot = sp; GUIDE.x = sp.x + .5; GUIDE.y = sp.y; GUIDE.label = 'まだ調べていない棚'; } }
+    if (P.map === place) { const csp = curShelfHere(), sp = csp || nearestOpenSpot(m); if (sp) { GUIDE.spot = sp; GUIDE.x = sp.x + .5; GUIDE.y = sp.y; GUIDE.label = csp ? '調査中の棚' : 'まだ調べていない棚'; if (csp) GUIDE.set = cg.set.id; } }
     else if (P.map === 'town') { const d = toPlaceDoor(place); if (d) { [GUIDE.x, GUIDE.y] = d; GUIDE.label = PLACE_NAME[place]; } }
     else { toExit(PLACE_NAME[place] + 'へ'); }
   }
@@ -12214,6 +12250,13 @@ function nextSteps(it, sp, o) {
   if (qret && !shelfServesQuest)
     out.push({ k: qret.kind === 'report' ? 'report' : qret.kind === 'incident' ? 'incident' : 'quest', pri: true, t: qret.label, s: qret.sub,
       q: qret.q ? qret.q.qid : undefined, inc: qret.inc ? qret.inc.id : undefined, dest: qret.dest });
+  /* v93候補 順1: 調査中セットの続きも次の一手に出す（依頼・事件の次、棚の
+     generic な続きより前。同じ棚なら重複排除でこちらが残る）。未発見ものの
+     名前は出さず、施設名は safeLabel で伏せる。 */
+  const cg = curSetGuide();
+  if (cg) out.push({ k: 'set', pri: !out.length, t: '調査中「' + cg.set.title + '」の続きへ',
+    s: (cg.total - cg.left) + '/' + cg.total + '件（あと' + cg.left + '件）・' + safeLabel(PLACE_NAME[cg.it.k], cg.it),
+    dest: { map: cg.it.k, spot: cg.sp } });
   const questHere = qf.active.find(q => !q.place || q.place === it.k);
   const questSub = questHere ? '・依頼「' + questHere.title + '」あと' + Math.max(0, questHere.need - questProg(questHere)) + '件' : '';
   /* a shelf step that also checks an incident clue says so — it used to read
@@ -12753,9 +12796,12 @@ const ext = (k, d) => { const v = S.extra[k]; return v && typeof v === 'object' 
    firstBoardAt, each recorded once at the transition (betaMark never
    overwrites); saves that passed a milestone before v90 stay 未記録
    (no retrospective estimate). Summary carries counts/reach only —
-   no name, mail, note text or other personal data. */
+   no name, mail, note text or other personal data.
+   v93候補 順3: 到達行に「はじめて開いてから」の経過時間も出す（有無だけでは
+   離脱点の速さが読めないため）。記録済み時刻からの導出のみで新規状態なし。
+   開始時刻より前の時刻（記録開始前からの端末等）は時間を推定せず「あり」のみ。 */
 function betaMark(key) { try { const b = ext('beta', {}); if (!b.firstAt) { b.firstAt = Date.now(); if (S.found && S.found.length) b.existing = 1; } if (key && !b[key]) b[key] = Date.now(); const d = new Date(); const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); b.days = b.days || {}; b.days[ds] = 1; const ks = Object.keys(b.days).sort(); if (ks.length > 400) { for (const k of ks.slice(0, ks.length-400)) delete b.days[k]; } if (typeof save === 'function') save(); } catch (_) {} }
-function betaSummary() { const b = (S.extra && S.extra.beta) || {}; const days = Object.keys(b.days || {}).sort(); const first = b.firstAt ? new Date(b.firstAt) : null; const dayN = n => { if (!first) return '不明'; const t = new Date(first); t.setDate(t.getDate()+n); const ds = t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); return (b.days||{})[ds] ? 'あり' : 'なし'; }; const mins = (a,c) => a && c ? Math.round((c-a)/6000)/10 + '分' : '未記録'; const reach = v => typeof v === 'number' && v > 0 ? 'あり' : '未記録';
+function betaSummary() { const b = (S.extra && S.extra.beta) || {}; const days = Object.keys(b.days || {}).sort(); const first = b.firstAt ? new Date(b.firstAt) : null; const dayN = n => { if (!first) return '不明'; const t = new Date(first); t.setDate(t.getDate()+n); const ds = t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); return (b.days||{})[ds] ? 'あり' : 'なし'; }; const mins = (a,c) => a && c ? Math.round((c-a)/6000)/10 + '分' : '未記録'; const reach = v => { if (!(typeof v === 'number' && v > 0)) return '未記録'; if (!(typeof b.firstAt === 'number' && b.firstAt > 0) || v < b.firstAt) return 'あり'; const ms = v - b.firstAt, m = ms / 60000; const t = m < 60 ? Math.round(m * 10) / 10 + '分' : m < 2880 ? Math.round(m / 6) / 10 + '時間' : Math.round(m / 144) / 10 + '日'; return 'あり（開始から' + t + '）'; };
   return ['日ノ本市 レトロRPG 記録のまとめ（版 ' + (gameVersion()||'?') + '）',
   'はじめて開いた日: ' + (first ? first.toLocaleDateString('ja-JP') : '不明'),
   '遊んだ日数: ' + days.length + '日（翌日: ' + dayN(1) + ' / 7日後: ' + dayN(7) + '）',
@@ -14002,7 +14048,7 @@ mergeInto = function (other) { _mergeIntoCore(other); mergeExtraFrom(other); };
 
 
 /* ---------- menu / settings ---------- */
-/* v72: build version from the document title (shell.html v93),
+/* v72: build version from the document title (shell.html v94),
    shown in the menu and このゲームについて so the player can tell
    whether the phone is running the latest build or a cached one. */
 function gameVersion() { return (document.title.match(/版\s*(v[0-9]+[a-z]*)/) || [])[1] || ''; }
@@ -14060,7 +14106,7 @@ function openMenu() {
 function openAbout() {
   const checked = (LINKS.checkedAt || '').slice(0, 10);
   // v21: the build version is already in the document title (shell.html
-  // v93); show it here so a player can identify what they are
+  // v94); show it here so a player can identify what they are
   // running. If the placeholder was never substituted, show nothing
   // rather than a made-up version.
   const ver = gameVersion();
@@ -14665,6 +14711,15 @@ function updateHUD() {
     $('qsub').textContent = (st === 'open' && q.place && P.map === q.place ? PLACE_NAME[q.place] + 'で調べる'
       : st === 'open' ? who + 'に話しかける' + at : st === 'ready' ? who + 'に報告する' + at : (q.place ? PLACE_NAME[q.place] : '街') + 'で調べる ' + questProg(q) + '/' + q.need + '（あと' + (q.need - questProg(q)) + '）')
       + (GUIDE.steps > 2 ? '・' + distWord(GUIDE.steps) : ''); }
+  else if (GUIDE.set) { // v93候補 順1: 事件・依頼が無い間は調査中セットをチップに出す（矢印と同じ行き先）
+    const cg = curSetGuide();
+    if (cg && cg.set.id === GUIDE.set) { qb.hidden = false; qb.className = 'q-active' + (cg.it.k !== P.map && P.map !== 'town' ? ' far' : '');
+      if (qk) qk.textContent = '調査中';
+      $('qtitle').textContent = '調査セット「' + cg.set.title + '」';
+      $('qsub').textContent = (cg.total - cg.left) + '/' + cg.total + '件（あと' + cg.left + '件）・' + PLACE_NAME[cg.it.k] + 'で調べる'
+        + (GUIDE.steps > 2 ? '・' + distWord(GUIDE.steps) : '');
+    } else qb.hidden = true;
+  }
   else qb.hidden = true;
   const lab = actionLabel(); const A = $('abtn'); A.textContent = lab || '…'; A.classList.toggle('dim', !interactTarget()); A.setAttribute('aria-label', lab && lab !== '…' ? lab : 'しらべる');
   document.body.classList.toggle('locked', UI.lock());
@@ -14776,7 +14831,7 @@ function showNotice(msg) { if (!document.body) return; const n = $('notice'); if
 // the pad, A button, canvas tap and doAction already use.
 $('dexbtn').onclick = () => { if (!UI.lock()) openDex(); };
 $('menubtn').onclick = () => { if (!UI.lock()) openMenu(); };
-$('quest').onclick = () => { if (UI.lock()) return; const inc = currentIncident(), q = trackedQuest(); if (inc && !(q && (questState(q) === 'ready' || S.flags.trackedExplicit))) openIncidents(); else openDex('quests'); };
+$('quest').onclick = () => { if (UI.lock()) return; const inc = currentIncident(), q = trackedQuest(); if (inc && !(q && (questState(q) === 'ready' || S.flags.trackedExplicit))) openIncidents(); else if (!q && GUIDE.set) { try { V7LEARN.openSets(GUIDE.set); } catch (_) { openDex('quests'); } } else openDex('quests'); };
 ['dexbtn', 'menubtn', 'quest'].forEach(id => $(id).addEventListener('pointerdown', e => { if (!primaryPress(e)) return; audioUnlock(); sfx(id === 'menubtn' ? 'menuOpen' : 'press'); buzz(6); }));
 
 /* ---------- title ---------- */
@@ -15033,7 +15088,7 @@ function boot() {
     incidentList, currentIncident, incidentState, openIncident, openIncidents, offerIncident, acceptIncident, chooseIncidentChoice, chooseIncidentRoute, incidentGiverOpenQuest, incidentGiverQuest,
     incidentClueDone, incidentCluesDone, incidentNextText, incidentChangeText, get incidentIssues() { return incidentIssues; },
     notesList, noteFor, upsertNote, deleteNote, openNotes, openNoteEdit, countNotesIn,
-    mainItemIds, isMainItem, mainProgress, reencounterLines, computeGuide, updateHUD, talkTo, examineSpot, discover,
+    mainItemIds, isMainItem, mainProgress, reencounterLines, computeGuide, curSetGuide, updateHUD, talkTo, examineSpot, discover,
     exportSave, parseImport, mergeInto, mergeExtraFrom, betaMark, betaSummary, reportQuests, iconKind, iconURL, openMenu, openAbout, openReportSummary,
     sheetBack, sheetDepth: () => SHEET_HIST.length, findPath, distWord, distText, dirWord, routeSteps, routeDistText,
     placeDoorTile, exitTiles, decompOf, decompSeenCount, questOrdered, showNotice, showTitle,
@@ -15585,6 +15640,59 @@ const V7LEARN = (() => {
   // 「今回はやめる」しか選べなかった。後回しは出題数に数えず、罰もない
   // （メモリのみ。再読込で順序は戻る）。
   let reviewPostponed = [];
+  /* v93候補 順2「復習の正解で歩行」: 報告想起の正解時歩行（v91・
+     analysis-v90-next.md §2.1）と同じ規則を、思い出す練習の正解時にも
+     足す。思い出した知識が次の歩行先を変える接点を、報告のついで
+     だけでなく復習そのものにも置く。候補は同じ大分類・未発見・
+     他施設優先（無ければ同施設の別棚）・routeSteps 最寄りの棚で、
+     大分類「サービス」は広すぎるため出さない（nextSteps・報告想起の
+     除外と統一）。未発見ものの名前は出さず、施設名・棚名・距離だけを
+     示し、棚名・施設名にその棚の未発見ものの名前が含まれる場合は
+     safeLabel で伏せる。誤答・後回し・やめる場合は出さない
+     （誤答はカード再表示のみで、どちらにも次の一手がある形）。
+     報酬・罰・スコア化はしない。歩行先の計算は読み取りのみで、
+     復習の間隔・1日5問上限・出題順・seen/stage には触れない
+     （回答の記録は answerReview が済ませたあとにだけ呼ぶ）。
+     棚単位に重複排除してから routeSteps で測る（pickNear は他施設を
+     一律距離として扱い、入口から遠い棚を選ぶため使わない）。 */
+  function reviewWalk(it) {
+    if (!it) return null;
+    const fam = indFamily(it.meta.ind);
+    if (!fam || fam === 'サービス') return null;
+    const mySpot = spotOf(it.id);
+    const shelves = new Map();
+    for (const x of ITEMS) {
+      if (S.foundSet.has(x.id) || indFamily(x.meta.ind) !== fam) continue;
+      const sp = spotOf(x.id);
+      if (sp && !shelves.has(sp.id)) shelves.set(sp.id, { map: x.k, spot: sp });
+    }
+    const all = [...shelves.values()];
+    const nearest = pool => {
+      let best = null;
+      for (const d of pool) {
+        const steps = routeSteps(d);
+        if (steps == null || !isFinite(steps)) continue;
+        if (!best || steps < best.steps ||
+            (steps === best.steps && (d.spot.y - best.spot.y || d.spot.x - best.spot.x ||
+              String(d.spot.id).localeCompare(String(best.spot.id))) < 0))
+          best = { map: d.map, spot: d.spot, steps };
+      }
+      return best;
+    };
+    // 他施設を優先し、他施設に到達できる候補が無ければ同施設の別棚へ落とす
+    const best = nearest(all.filter(d => d.map !== it.k)) ||
+      nearest(all.filter(d => d.map === it.k && (!mySpot || d.spot.id !== mySpot.id)));
+    if (!best) return null;
+    let shelf = spotShort(best.spot), place = PLACE_NAME[best.map];
+    for (const id of best.spot.items || []) {
+      if (S.foundSet.has(id)) continue;
+      const u = ITEM.get(id);
+      if (u) { shelf = safeLabel(shelf, u); place = safeLabel(place, u); }
+    }
+    const dist = typeof distText === 'function' ? distText(best.steps)
+      : best.steps > 2 ? '約' + best.steps + '歩' : 'すぐそこ';
+    return { map: best.map, spot: best.spot, fam, shelf, place, dist };
+  }
   function openReview() {
     const due = dueReviews(), left = sessionLeft();
     // v91候補（analysis-v90-next.md §2.1）: 期限の総数はここ（復習シートの
@@ -15625,8 +15733,24 @@ const V7LEARN = (() => {
       el.querySelector('[data-skip]').hidden = true;
       if (postponeBtn) postponeBtn.hidden = true;
       const f = el.querySelector('.qf'); f.hidden = false;
+      // v93候補 順2: 正解時のみ歩行ボタンを1つ（カード再表示は副ボタン
+      // として残す）。誤答時は現行どおりカードのみ。歩行は routeTo 流用で
+      // tracked／trackedExplicit は変えない。残りの今日の分は、歩いて
+      // 離れても sessionLeft に残り、別の機会に続けられる。
+      let walk = null;
+      try { walk = o.ok ? reviewWalk(it) : null; }
+      catch (_) { walk = null; /* 歩行先が引けなくても解説とカードは出す */ }
       f.innerHTML = '<b>' + (o.ok ? '思い出せました。' : 'ここで確かめ直しましょう。') + '</b>' + esc7(Q.fact) +
+        (walk ? '<button class="big" data-review-walk>同じ大分類（' + esc7(walk.fam) + '）の、まだ見ていないものがある棚へ歩く<small>' +
+          esc7(walk.place) + '・' + esc7(walk.shelf) + (walk.dist ? '・' + esc7(walk.dist) : '') +
+          '（大分類は業種名からの表示上の分類です）</small></button>' : '') +
         '<button class="sub" data-card>「' + esc7(it.n) + '」のカードをもう一度見る</button>';
+      if (walk) f.querySelector('[data-review-walk]').onclick = () => {
+        const still = (walk.spot.items || []).some(id => !S.foundSet.has(id) &&
+          ITEM.has(id) && indFamily(ITEM.get(id).meta.ind) === walk.fam);
+        if (still) routeTo({ map: walk.map, spot: walk.spot });
+        else toast('その棚のものは、もう調べ終えています。', 2000);
+      };
       f.querySelector('[data-card]').onclick = () => { openItemCard(Q.id);
         // v20-B: カードを見たあと復習へ戻る道がなく、学習ループがそこで切れていた
         const sheet = $('sheet'), back = document.createElement('button');
@@ -15870,9 +15994,24 @@ const V7LEARN = (() => {
       const row = s => { const p = setProgress(s);
         return '<button class="crow" data-set="' + s.id + '"><b>' + esc7(s.title) + '</b><small>' + p.found + ' / ' + p.total + '件' + (v.sets.cur === s.id && p.found < p.total ? '・調査中' : '') + (v.sets.done[s.id] || p.found === p.total ? '・そろいました' : '') + '</small></button>'; };
       const gen = presentedGenSets();
+      /* v93候補 順5「調査セット一覧で完了済みを畳む」: そろったセットは
+         一覧の主部に残さず、下部の折りたたみ（details）へ寄せる。
+         固定6種の完了済みと、提示3件から外れて見えなくなっていた
+         生成セットの完了済みを、同じ折りたたみにまとめて残す
+         （開けば従来どおり詳細へ進める。提示・選定・cur・done の
+         判定は変えない）。未完了（固定＋生成提示3件）が主部に残る
+         ため、進める先が一目で分かる。畳む判定は進捗そのもの
+         （found===total）で、done フラグだけでは畳まない
+         （合流等で done だけ残り進捗が未完了なら、主部に出して
+         進められるようにする）。 */
+      const isDone = s => { const p = setProgress(s); return p.total > 0 && p.found === p.total; };
+      const openFixed = SETS.filter(s => !isDone(s));
+      const doneSets = SETS.filter(isDone).concat(GEN_SETS.filter(isDone));
       const el = openSheet('sets', '<header class="sh"><span>🔎 小さな調査セット</span><button class="x" data-close aria-label="閉じる">とじる</button></header>' +
-        '<p class="lead">完成できる小さなまとまりです。いつでも変更・放棄でき、罰はありません。</p><div class="clist">' + SETS.map(row).join('') + '</div>' +
+        '<p class="lead">完成できる小さなまとまりです。いつでも変更・放棄でき、罰はありません。</p>' +
+        (openFixed.length ? '<div class="clist">' + openFixed.map(row).join('') + '</div>' : '') +
         (gen.length ? '<h3>施設×大分類</h3><p class="lead">施設と業種の大分類（表示上の分類）で分けたまとまりです。</p><div class="clist">' + gen.map(row).join('') + '</div>' : '') +
+        (doneSets.length ? '<details class="setdone"><summary>そろったセット（' + doneSets.length + '件）</summary><div class="clist">' + doneSets.map(row).join('') + '</div></details>' : '') +
         '<button class="big ok" data-close>もどる</button>');
       el.querySelectorAll('[data-set]').forEach(b => b.onclick = () => openSets(b.dataset.set));
       return el;
@@ -15909,7 +16048,7 @@ const V7LEARN = (() => {
       save();
     }
   }
-  return { shuf7, openSelfRecords, registerReview, backfillReview, dueReviews, sessionLeft, reviewQuestion, answerReview, openReview, openSelfExplain, VALUES, openValues, VERBS, openCareerVerbs, SETS, GEN_SETS, setById, presentedGenSets, boardSetPick, setProgress, openSets, checkSetComplete };
+  return { shuf7, openSelfRecords, registerReview, backfillReview, dueReviews, sessionLeft, reviewQuestion, answerReview, reviewWalk, openReview, openSelfExplain, VALUES, openValues, VERBS, openCareerVerbs, SETS, GEN_SETS, setById, presentedGenSets, boardSetPick, setProgress, openSets, checkSetComplete };
 })();
 
 /* ================= 全企業反映（現行3,720社の到達完成） ================= */
@@ -16980,7 +17119,34 @@ const V7CO = (() => {
     const decompQ = open.find(q => q.place && ITEMS.some(it => it.k === q.place && !S.foundSet.has(it.id) && decompOf(it)));
     const picks = [['近い依頼', near], unvisited ? ['まだ行っていない施設の依頼', unvisited] : ['別の施設の依頼', otherPlace], ['分解につながる依頼', decompQ]]
       .filter(([, q], i, a) => q && a.findIndex(([, x]) => x === q) === i).slice(0, 3);
-    if (!picks.length) { insertReportRecall(p, qs, nxt); return; } // v86: 次の依頼が無くても想起1問は出す
+    /* v93候補 順4「D8 即報告後の事件への1行」（analysis-v90-next.md §3 D8）:
+       二択で「依頼を聞く」→条件充足済みで即報告になると、依頼が
+       S.accepted から消えるため talkTo の事件チェーン
+       （受注保持で offerIncident へ進む条件）を満たさず、事件票へ
+       進まない。話しかけ直せば二択は再び出るため詰まりではないが、
+       報告サマリーの次の依頼ピックで他所へ歩くと事件が案内の裏に
+       回る。そこで、報告相手が現在の事件の相談相手で事件が未受注
+       （new）のときだけ、ピックより上に事件への1行を置く。
+       押せばこの場で事件票（offerIncident）へ進み、押さなければ
+       従来どおり（報告確定・次の依頼・tracked は変えない。
+       事件の受注自体は事件票の選択に委ね、ここでは受けない）。
+       進行中（active）の事件は案内側で既に指しているため出さない。 */
+    const insertIncidentLine = () => {
+      try {
+        if (!p || !p.id || el.querySelector('[data-incident-next]')) return;
+        if (typeof currentIncident !== 'function' || typeof incidentState !== 'function') return;
+        const inc = currentIncident();
+        if (!inc || inc.giver !== p.id || incidentState(inc.id).st !== 'new') return;
+        const btn = document.createElement('button');
+        btn.className = 'sub'; btn.setAttribute('data-incident-next', inc.id);
+        btn.innerHTML = '✦ 事件「' + esc7(inc.title) + '」の相談も、' + esc7(p.name || '') + 'さんから聞けます';
+        btn.onclick = () => { closeSheet(); offerIncident(inc); };
+        const lead = el.querySelector('p.lead');
+        if (lead) lead.after(btn); // 次の依頼ピックより上（lead 直後）
+        else { const okBtn = el.querySelector('button.big.ok'); if (okBtn) okBtn.before(btn); else el.querySelector('.sheet-in').appendChild(btn); }
+      } catch (_) { /* 事件への1行は添え物。失敗しても報告画面を壊さない */ }
+    };
+    if (!picks.length) { insertIncidentLine(); insertReportRecall(p, qs, nxt); return; } // v86: 次の依頼が無くても想起1問は出す
     /* Seamless report -> next quest: the picks used to sit below up to eight
        review rows (scroll first, choose second), the same person's next quest
        appeared twice ([data-next] plus a pick that walked to the person you
@@ -17005,6 +17171,7 @@ const V7CO = (() => {
       if (gv && p && gv.id === p.id) { closeSheet(); offerQuest(p, q); }
       else if (gv) routeTo({ map: gv.map, x: gv.x, y: gv.y, npc: gv.id }); else closeSheet();
     });
+    insertIncidentLine(); // v93候補 D8: lead直後＝ピックより上に事件への1行
     insertReportRecall(p, qs, nxt); // v86: ピックの下・発見物一覧の上
   };
 
