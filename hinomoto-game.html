@@ -10,7 +10,7 @@
 <meta property="og:description" content="いつもの夕方の街に、知らない日本がある。ものから企業を発見し、街の問題を知識で解決する学習ゲーム。">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%232A1A0A%27/%3E%3Ccircle cx=%2744%27 cy=%2720%27 r=%2710%27 fill=%27%23E37D25%27/%3E%3Crect x=%2710%27 y=%2734%27 width=%2744%27 height=%2720%27 fill=%27%23F7EBDC%27/%3E%3C/svg%3E">
-<title>日ノ本市 レトロRPG 版 v98</title>
+<title>日ノ本市 レトロRPG 版 v99</title>
 <style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
 :root{--ol:#311F05;--cream:#F7EBDC;--creamD:#E6D3B8;--or:#E37D25;--orL:#F29A45;--yl:#EFC75E;--gr:#3F8F6A;--dk:#2A1A0A;--ink:#311F05;--mute:#6B543A;--safeB:env(safe-area-inset-bottom,0px);--safeT:env(safe-area-inset-top,0px)}
@@ -11075,8 +11075,9 @@ function computeGuide() {
   const m = cur();
   const sx = P.moving ? P.fx : P.x, sy = P.moving ? P.fy : P.y;
   const tx = Math.floor(GUIDE.x), ty = Math.floor(GUIDE.y);
-  let steps = fieldDist(m, distFieldCached(m, sx, sy), tx, ty); // v9: static field; was a fresh BFS 4x/sec even standing still
-  if (steps < 0) steps = Math.round(Math.abs(GUIDE.x - P.x) + Math.abs(GUIDE.y - P.y));
+  // v99: 到達不能（-1）では壁越しマンハッタンで歩数を捏造しない。
+  // distText(-1) は空文字（viaExit 時は「出口まで」のみ）で、routeDistText と同じ扱い。
+  const steps = fieldDist(m, distFieldCached(m, sx, sy), tx, ty); // v9: static field; was a fresh BFS 4x/sec even standing still
   GUIDE.steps = steps;
   GUIDE.dirText = dirWord(Math.round(GUIDE.x - P.x), Math.round(GUIDE.y - P.y));
   GUIDE.distText = GUIDE.viaExit ? '出口まで' + distText(steps) : distText(steps);
@@ -11091,9 +11092,9 @@ function drawGuide(m) {
   if (GUIDE.x === null || UI.lock()) return;
   const wx = GUIDE.x * T + 8, wy = GUIDE.y * T + 4; const [sx, sy] = toScreen(wx, wy), d = VIEW.dpr;
   const top = VIEW.hudTop * VIEW.S + 8 * d, bot = cv.height - VIEW.hudBot * VIEW.S - 8 * d, pad = 26 * d;
-  const steps = GUIDE.steps !== null && GUIDE.steps !== undefined ? GUIDE.steps : Math.round(Math.abs(GUIDE.x - P.x) + Math.abs(GUIDE.y - P.y));
+  const steps = GUIDE.steps !== null && GUIDE.steps !== undefined ? GUIDE.steps : -1; // v99: 未設定・到達不能で歩数を捏造しない
   if (sx > pad && sx < cv.width - pad && sy > top && sy < bot) {
-    if (steps <= 1) return;
+    if (steps >= 0 && steps <= 1) return;
     if (GUIDE.spot && Math.hypot(GUIDE.x - P.x, GUIDE.y - P.y) <= 3.2) return; // the shelf's own ! bubble is enough
     const b = RM ? 0 : Math.sin(TIME * 5) * 3 * d; const y = sy - 22 * d * (GUIDE.spot ? 1.6 : 1.2) + b;
     ctx.fillStyle = '#311F05'; ctx.beginPath(); ctx.moveTo(sx - 9 * d, y - 9 * d); ctx.lineTo(sx + 9 * d, y - 9 * d); ctx.lineTo(sx, y + 4 * d); ctx.fill();
@@ -12285,7 +12286,9 @@ function questReturnDest() {
     }
     if (!dest) { const c = pickOtherPlace(null); if (c) dest = { map: c.k, spot: c.sp }; }
     if (dest) return { kind: 'quest', q, dest,
-      label: (q.place ? PLACE_NAME[q.place] : '近くの棚') + 'へ、依頼の続きを調べに行く',
+      // v99: 別マップの行き先を「近くの棚」と言わない（施設指定なし依頼で
+      // pickOtherPlace の別施設を指すとき施設名が出ていなかった）
+      label: ((q.place || dest.map !== P.map) ? PLACE_NAME[dest.map] : '近くの棚') + 'へ、依頼の続きを調べに行く',
       sub: '依頼「' + q.title + '」あと' + Math.max(0, q.need - questProg(q)) + '件' };
   }
   return null;
@@ -12313,10 +12316,17 @@ function nextSteps(it, sp, o) {
     ? '・事件「' + qf.inc.title + '」の手がかりがあります' : '';
   const left = sp ? sp.items.filter(x => !S.foundSet.has(x)).length : 0;
   /* next shelf in this facility: a shelf holding an unchecked clue first
-     (one examine then counts for the incident and the quest together) */
-  const nx = (sp && !left) ? m.spots.filter(x => x !== sp && x.items.some(y => !S.foundSet.has(y)))
-    .sort((a, b) => (b.items.some(y => qf.clueUndone.has(y)) - a.items.some(y => qf.clueUndone.has(y))) ||
-      Math.hypot(a.x - sp.x, a.y - sp.y) - Math.hypot(b.x - sp.x, b.y - sp.y))[0] : null;
+     (one examine then counts for the incident and the quest together).
+     v99: 同段内は現在地からの実歩行（routeSteps）最寄り（旧: 起点棚からの
+     ユークリッド距離で、棚を回り込む実歩行と食い違い「近くの棚です」の
+     文言・末尾の距離表示とも矛盾した）。到達不能は最後尾。 */
+  const nxRanked = (sp && !left) ? m.spots.filter(x => x !== sp && x.items.some(y => !S.foundSet.has(y)))
+    .map(x => ({ x, steps: routeSteps({ map: it.k, spot: x }) }))
+    .sort((a, b) => (b.x.items.some(y => qf.clueUndone.has(y)) - a.x.items.some(y => qf.clueUndone.has(y))) ||
+      ((a.steps ?? Infinity) - (b.steps ?? Infinity)) ||
+      String(a.x.id).localeCompare(String(b.x.id))) : [];
+  const nx = nxRanked.length ? nxRanked[0].x : null;
+  const nxSteps = nxRanked.length ? nxRanked[0].steps : null;
   /* v93候補 順1: 調査中セットの続きも次の一手に出す（依頼・事件の次、棚の
      generic な続きより前。同じ棚なら重複排除でこちらが残る）。未発見ものの
      名前は出さず、施設名は safeLabel で伏せる。
@@ -12333,7 +12343,7 @@ function nextSteps(it, sp, o) {
       dest: { map: cg.it.k, spot: cg.sp } });
   }
   if (sp && left) out.push({ k: 'again', pri: !out.length, t: P.map === it.k ? 'この棚をもっと調べる' : 'この棚へ行く', s: spotShort(sp) + 'に、まだ ' + left + '件' + clueSub(sp) + questSub, dest: { map: it.k, spot: sp } });
-  else if (nx) out.push({ k: 'goto', pri: !out.length, t: '次の棚へ：' + spotShort(nx), s: 'まだ ' + nx.items.filter(y => !S.foundSet.has(y)).length + '件。近くの棚です' + clueSub(nx) + questSub, dest: { map: it.k, spot: nx } });
+  else if (nx) out.push({ k: 'goto', pri: !out.length, t: '次の棚へ：' + spotShort(nx), s: 'まだ ' + nx.items.filter(y => !S.foundSet.has(y)).length + '件。' + (nxSteps != null && nxSteps <= 6 ? '近くの棚です' : '同じ施設の棚です') + clueSub(nx) + questSub, dest: { map: it.k, spot: nx } });
   const kk = kindKey(it);
   if (kk) {
     const c = pickNear(ITEMS.filter(x => x.id !== it.id && kindKey(x) === kk && !x.c.some(cc => mine.has(cc[2]))).map(x => x.id), true, it.k);
@@ -14137,7 +14147,7 @@ mergeInto = function (other) { _mergeIntoCore(other); mergeExtraFrom(other); };
 
 
 /* ---------- menu / settings ---------- */
-/* v72: build version from the document title (shell.html v98),
+/* v72: build version from the document title (shell.html v99),
    shown in the menu and このゲームについて so the player can tell
    whether the phone is running the latest build or a cached one. */
 function gameVersion() { return (document.title.match(/版\s*(v[0-9]+[a-z]*)/) || [])[1] || ''; }
@@ -14195,7 +14205,7 @@ function openMenu() {
 function openAbout() {
   const checked = (LINKS.checkedAt || '').slice(0, 10);
   // v21: the build version is already in the document title (shell.html
-  // v98); show it here so a player can identify what they are
+  // v99); show it here so a player can identify what they are
   // running. If the placeholder was never substituted, show nothing
   // rather than a made-up version.
   const ver = gameVersion();
