@@ -10,7 +10,7 @@
 <meta property="og:description" content="いつもの夕方の街に、知らない日本がある。ものから企業を発見し、街の問題を知識で解決する学習ゲーム。">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%232A1A0A%27/%3E%3Ccircle cx=%2744%27 cy=%2720%27 r=%2710%27 fill=%27%23E37D25%27/%3E%3Crect x=%2710%27 y=%2734%27 width=%2744%27 height=%2720%27 fill=%27%23F7EBDC%27/%3E%3C/svg%3E">
-<title>日ノ本市 レトロRPG 版 v100</title>
+<title>日ノ本市 レトロRPG 版 v101</title>
 <style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
 :root{--ol:#311F05;--cream:#F7EBDC;--creamD:#E6D3B8;--or:#E37D25;--orL:#F29A45;--yl:#EFC75E;--gr:#3F8F6A;--dk:#2A1A0A;--ink:#311F05;--mute:#6B543A;--safeB:env(safe-area-inset-bottom,0px);--safeT:env(safe-area-inset-top,0px)}
@@ -14150,7 +14150,7 @@ mergeInto = function (other) { _mergeIntoCore(other); mergeExtraFrom(other); };
 
 
 /* ---------- menu / settings ---------- */
-/* v72: build version from the document title (shell.html v100),
+/* v72: build version from the document title (shell.html v101),
    shown in the menu and このゲームについて so the player can tell
    whether the phone is running the latest build or a cached one. */
 function gameVersion() { return (document.title.match(/版\s*(v[0-9]+[a-z]*)/) || [])[1] || ''; }
@@ -14208,7 +14208,7 @@ function openMenu() {
 function openAbout() {
   const checked = (LINKS.checkedAt || '').slice(0, 10);
   // v21: the build version is already in the document title (shell.html
-  // v100); show it here so a player can identify what they are
+  // v101); show it here so a player can identify what they are
   // running. If the placeholder was never substituted, show nothing
   // rather than a made-up version.
   const ver = gameVersion();
@@ -16449,27 +16449,54 @@ const V7CO = (() => {
     ['state', '状態'], ['listing', '上場区分'], ['link', 'リンク先']];
   /* 絞り込み件数: 旧版は値（全40値前後）ごとに母集団を走査していた。
      母集団を1回だけ走査して全値を数え、発見・保存・表示範囲が変わるまで
-     再利用する（発見は配列参照＋件数、保存は slug 列で無効化を判定）。 */
+     再利用する（発見は配列参照＋件数、保存は slug 列で無効化を判定）。
+     v101: 件数は表示範囲の母集団だけを数え、選択中の他ファセットと検索語を
+     無視していた（施設=町工場選択中でも大分類「機械・道具 523」、実際に
+     選ぶと274社）。各ファセットの件数は「そのファセット以外の選択条件＋
+     検索語」を満たす母集団で数える（同一ファセット内ORは従来どおり、
+     自分の選択は除く）。チップ件数＝その値を選んだときの該当数になる。 */
   let _facetCache = null;
   function facetCounts(mode) {
     const bmKey = bmList().join(',');
+    const condKey = JSON.stringify(DEX.facet || {}) + '|' + (DEX.q || '') + '|' + (DEX.nameSearch ? 1 : 0);
     if (_facetCache && _facetCache.mode === mode && _facetCache.foundRef === S.found &&
-        _facetCache.foundLen === S.found.length && _facetCache.bmKey === bmKey) return _facetCache.counts;
+        _facetCache.foundLen === S.found.length && _facetCache.bmKey === bmKey &&
+        _facetCache.condKey === condKey) return _facetCache.counts;
     const counts = {};
     for (const [key] of FACETS) { counts[key] = {}; for (const [val] of FACET_VALS[key]) counts[key][val] = 0; }
     const bm = new Set(bmList());
-    for (const e of facetPool(mode)) {
-      for (const v of e.places) counts.place[v]++;
-      for (const v of e.fams) counts.fam[v]++;
-      for (const v of e.cats) counts.cat[v]++;
-      for (const v of e.flows) counts.flow[v]++;
-      counts.state[isFoundCo(e.slug) ? 'found' : 'unfound']++;
-      if (bm.has(e.slug)) counts.state.bm++;
-      counts.listing[e.unlisted ? 'unlisted' : 'listed']++;
-      counts.link[e.link]++;
+    const q = normalizeKey(DEX.q);
+    let base = facetPool(mode);
+    if (q) base = base.filter(e => coSearchText(e, DEX.nameSearch).includes(q));
+    const valsOf = {
+      place: e => e.places, fam: e => e.fams, cat: e => e.cats, flow: e => e.flows,
+      state: e => bm.has(e.slug) ? [isFoundCo(e.slug) ? 'found' : 'unfound', 'bm']
+        : [isFoundCo(e.slug) ? 'found' : 'unfound'],
+      listing: e => [e.unlisted ? 'unlisted' : 'listed'], link: e => [e.link]
+    };
+    for (const [key] of FACETS) {
+      const others = { ...(DEX.facet || {}) }; delete others[key];
+      for (const e of applyFacets(base, others))
+        for (const v of valsOf[key](e)) if (v in counts[key]) counts[key][v]++;
     }
-    _facetCache = { mode, foundRef: S.found, foundLen: S.found.length, bmKey, counts };
+    _facetCache = { mode, foundRef: S.found, foundLen: S.found.length, bmKey, condKey, counts };
     return counts;
+  }
+  /* v101: 検索入力・名前で探す切替は一覧だけ再描画するため、チップ件数も
+     その場で追随させる（シート再生成なし＝入力フォーカスを保つ）。
+     選択中チップは件数0でも外せるよう disabled にしない。 */
+  function refreshFacetChips(el) {
+    const chips = el.querySelectorAll('[data-facet]');
+    if (!chips.length) return;
+    const counts = facetCounts(DEX.co);
+    chips.forEach(b => {
+      const key = b.dataset.facet, val = b.dataset.val;
+      const lab = (FACET_VALS[key].find(([v]) => v === val) || [val, val])[1];
+      const n = counts[key][val] || 0, on = ((DEX.facet || {})[key] || []).includes(val);
+      b.textContent = lab + ' ' + n;
+      b.disabled = !on && !n;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    });
   }
   function openCompaniesDex() {
     DEX.co = ['found', 'all', 'bm'].includes(DEX.co) ? DEX.co : 'found';
@@ -16485,7 +16512,7 @@ const V7CO = (() => {
     const facetHTML = '<details class="facetbox"><summary>絞り込む（施設・大分類・状態など）</summary>' + FACETS.map(([key, label]) =>
       '<h4>' + label + '</h4><div class="chipz pick">' + FACET_VALS[key].map(([val, lab]) => {
         const n = counts[key][val] || 0, on = (DEX.facet[key] || []).includes(val);
-        return '<button data-facet="' + key + '" data-val="' + esc7(val) + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '"' + (n ? '' : ' disabled') + '>' + esc7(lab) + ' ' + n + '</button>';
+        return '<button data-facet="' + key + '" data-val="' + esc7(val) + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '"' + (!on && !n ? ' disabled' : '') + '>' + esc7(lab) + ' ' + n + '</button>'; // v101: 選択中は件数0でも外せる
       }).join('') + '</div>').join('') +
       '<button class="sub" data-facet-clear>絞り込みを外す</button></details>';
     /* v14-B: 初画面の操作列を再構成。検索をタブ直下へ上げ、名前で探す・補助機能列の
@@ -16541,6 +16568,7 @@ const V7CO = (() => {
   function filteredCompanies() { return filteredResult().list.slice(); }
   function renderCompaniesList(el) {
     const box = el.querySelector('#dexlist'); if (!box) return;
+    refreshFacetChips(el); // v101: 検索語・条件にチップ件数を追随させる
     const { list, foundN } = filteredResult(), shown = Math.min(DEX.shown || 60, list.length);
     box.innerHTML = (el.querySelector('.sheet-in > .qf-note') ? '' : questFocusNote()) + '<p class="lead">該当 ' + list.length.toLocaleString() + '社（見つけた ' + foundN.toLocaleString() + '社）' +
       (DEX.co === 'all' && !DEX.nameSearch ? '。未発見は伏せ字で、棚へ案内します。' : '') + '</p>' +
