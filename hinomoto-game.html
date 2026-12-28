@@ -10,7 +10,7 @@
 <meta property="og:description" content="いつもの夕方の街に、知らない日本がある。ものから企業を発見し、街の問題を知識で解決する学習ゲーム。">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%232A1A0A%27/%3E%3Ccircle cx=%2744%27 cy=%2720%27 r=%2710%27 fill=%27%23E37D25%27/%3E%3Crect x=%2710%27 y=%2734%27 width=%2744%27 height=%2720%27 fill=%27%23F7EBDC%27/%3E%3C/svg%3E">
-<title>日ノ本市 レトロRPG 版 v99</title>
+<title>日ノ本市 レトロRPG 版 v100</title>
 <style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
 :root{--ol:#311F05;--cream:#F7EBDC;--creamD:#E6D3B8;--or:#E37D25;--orL:#F29A45;--yl:#EFC75E;--gr:#3F8F6A;--dk:#2A1A0A;--ink:#311F05;--mute:#6B543A;--safeB:env(safe-area-inset-bottom,0px);--safeT:env(safe-area-inset-top,0px)}
@@ -8161,7 +8161,10 @@ function rewardText(q) {
   return n ? '報告すると、新しい依頼「' + n.title + '」（' + n.from + '）を受けられるようになります。' : '報告すると、受けられる依頼がすべて出そろいます。';
 }
 function condText(q) {
-  return q.place ? PLACE_NAME[q.place] + 'のものを、合わせて' + q.need + '件調べる' : '街のものを、合わせて' + q.need + '件調べる';
+  // v100: 施設指定なし依頼（q06y need 1,867）は全施設のものが対象で、
+  // 街マップのものは0件。「街のもの」は施設名と並ぶと街マップのものと
+  // 読めるため、placeChip と同じ「街全体」に統一する。
+  return q.place ? PLACE_NAME[q.place] + 'のものを、合わせて' + q.need + '件調べる' : '街全体のものを、合わせて' + q.need + '件調べる';
 }
 function trackedQuest() {
   if (S.tracked) { const q = QUEST.get(S.tracked); if (q && questState(q) !== 'done') return q; }
@@ -14147,7 +14150,7 @@ mergeInto = function (other) { _mergeIntoCore(other); mergeExtraFrom(other); };
 
 
 /* ---------- menu / settings ---------- */
-/* v72: build version from the document title (shell.html v99),
+/* v72: build version from the document title (shell.html v100),
    shown in the menu and このゲームについて so the player can tell
    whether the phone is running the latest build or a cached one. */
 function gameVersion() { return (document.title.match(/版\s*(v[0-9]+[a-z]*)/) || [])[1] || ''; }
@@ -14205,7 +14208,7 @@ function openMenu() {
 function openAbout() {
   const checked = (LINKS.checkedAt || '').slice(0, 10);
   // v21: the build version is already in the document title (shell.html
-  // v99); show it here so a player can identify what they are
+  // v100); show it here so a player can identify what they are
   // running. If the placeholder was never substituted, show nothing
   // rather than a made-up version.
   const ver = gameVersion();
@@ -14839,7 +14842,10 @@ function questWhereText(q) { // guidance line on the quest list (facts from the 
   const dist = dest => { const t = routeDistText(dest); return t ? '（ここから' + t + '）' : ''; };
   if (st === 'open') return gv ? gv.name + 'さんは' + at(gv) + 'にいます' + dist({ map: gv.map, x: gv.x, y: gv.y }) : '';
   if (st === 'ready') return gv ? '報告先：' + gv.name + 'さん（' + at(gv) + '）' + dist({ map: gv.map, x: gv.x, y: gv.y }) : '';
-  if (!q.place) return '行き先：どの施設の棚でも数えます（いちばん進んでいない施設へ案内します）';
+  // v100: 案内先は施設内ならその施設の未調査棚、街ならいちばん進んで
+  // いない施設の入口。「いちばん進んでいない施設へ案内」は施設内では
+  // 実挙動と食い違うため、どちらでも真な文言にする。
+  if (!q.place) return '行き先：どの施設の棚でも数えます（まだ調べていない棚へ案内します）';
   return '行き先：' + PLACE_NAME[q.place] + 'の「！」の棚（' + placeFound(q.place) + ' / ' + DATA[q.place].items.length + '件 調べた）' + dist({ map: q.place });
 }
 function closingSet(m) { // the set that is about to close: the shelf last examined here, else the nearest open one
