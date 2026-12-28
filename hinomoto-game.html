@@ -10,7 +10,7 @@
 <meta property="og:description" content="いつもの夕方の街に、知らない日本がある。ものから企業を発見し、街の問題を知識で解決する学習ゲーム。">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2712%27 fill=%27%232A1A0A%27/%3E%3Ccircle cx=%2744%27 cy=%2720%27 r=%2710%27 fill=%27%23E37D25%27/%3E%3Crect x=%2710%27 y=%2734%27 width=%2744%27 height=%2720%27 fill=%27%23F7EBDC%27/%3E%3C/svg%3E">
-<title>日ノ本市 レトロRPG 版 v95</title>
+<title>日ノ本市 レトロRPG 版 v96</title>
 <style>*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
 :root{--ol:#311F05;--cream:#F7EBDC;--creamD:#E6D3B8;--or:#E37D25;--orL:#F29A45;--yl:#EFC75E;--gr:#3F8F6A;--dk:#2A1A0A;--ink:#311F05;--mute:#6B543A;--safeB:env(safe-area-inset-bottom,0px);--safeT:env(safe-area-inset-top,0px)}
@@ -12710,18 +12710,12 @@ function openDex(tab) {
       '<div class="dexdecomp-grid">' +
       dPageKinds.map(([k, d]) => { const seenN = (S.parts[k] || []).filter(id => d.parts.some(p => p.id === id)).length; return '<button data-dex-decomp="' + esc(k) + '">' + esc(d.title) + '<small>' + seenN + ' / ' + d.parts.length + '部品</small></button>'; }).join('') + '</div>' +
       '<div class="dexdecomp-pager"><button data-dpage="-1"' + (DEX.dpage <= 0 ? ' disabled' : '') + '>← 前のページ</button><span aria-live="polite">' + (DEX.dpage + 1) + ' / ' + dPages + 'ページ（' + dFiltered.length + '種）</span><button data-dpage="1"' + (DEX.dpage >= dPages - 1 ? ' disabled' : '') + '>次のページ →</button></div></section>' : '';
-    /* v76: during a quest the decomposition catalog (categories + 12-kind
-       grid + pager) no longer sits above the quest-sorted item list — it
-       pushed the ✦手がかり/🔎依頼 cells a full screen down. It moves
-       below the list while a quest runs and returns to the top after.
-       v86: the first 10 discoveries get the same treatment — the dex is
-       usually first opened outside a quest, where the catalog pushed the
-       place buttons and 最近見つけたもの a full screen down. The catalog
-       stays on the sheet, below the list; from 10 found it returns. */
-    const decompBelow = questFocus().any || S.found.length < 10;
-    body = (decompBelow ? '' : decompEntry) + '<div class="places">' + PLACES.map(k => '<button data-place="' + k + '" aria-pressed="' + (DEX.place === k) + '" class="' + (DEX.place === k ? 'on' : '') + '">' + PLACE_ICON[k] + ' ' + esc(PLACE_SHORT[k]) + '<small>' + placeFound(k) + '/' + DATA[k].items.length + '</small></button>').join('') + '</div>' +
+    /* v96: Sugimoto指示（2026-12-28）で v76/v86 の後回し（クエスト中・
+       発見10件未満は一覧の後）を廃止。分解カタログは常に図鑑「もの」の
+       上部（施設ボタンの前）に置く。 */
+    body = decompEntry + '<div class="places">' + PLACES.map(k => '<button data-place="' + k + '" aria-pressed="' + (DEX.place === k) + '" class="' + (DEX.place === k ? 'on' : '') + '">' + PLACE_ICON[k] + ' ' + esc(PLACE_SHORT[k]) + '<small>' + placeFound(k) + '/' + DATA[k].items.length + '</small></button>').join('') + '</div>' +
       '<div class="cotabs"><button data-main="0" aria-pressed="' + (!DEX.main) + '" class="' + (!DEX.main ? 'on' : '') + '">すべてのもの</button><button data-main="1" aria-pressed="' + (!!DEX.main) + '" class="' + (DEX.main ? 'on' : '') + '">主要なもの</button></div>' +
-      '<input id="dexq" type="search" placeholder="見つけたものを検索（例：電池）" value="' + esc(DEX.q) + '" aria-label="もの・会社を検索">' + '<div id="dexlist"></div>' + (decompBelow ? decompEntry : '');
+      '<input id="dexq" type="search" placeholder="見つけたものを検索（例：電池）" value="' + esc(DEX.q) + '" aria-label="もの・会社を検索">' + '<div id="dexlist"></div>';
   } else if (DEX.tab === 'companies') {
     const nb = bmList().length;
     body = '<div class="cotabs"><button data-cof="found" aria-pressed="' + (DEX.co !== 'bm') + '" class="' + (DEX.co !== 'bm' ? 'on' : '') + '">見つけた会社</button><button data-cof="bm" aria-pressed="' + (DEX.co === 'bm') + '" class="' + (DEX.co === 'bm' ? 'on' : '') + '">★ 保存した会社 ' + nb + '</button></div>' +
@@ -14101,7 +14095,7 @@ mergeInto = function (other) { _mergeIntoCore(other); mergeExtraFrom(other); };
 
 
 /* ---------- menu / settings ---------- */
-/* v72: build version from the document title (shell.html v95),
+/* v72: build version from the document title (shell.html v96),
    shown in the menu and このゲームについて so the player can tell
    whether the phone is running the latest build or a cached one. */
 function gameVersion() { return (document.title.match(/版\s*(v[0-9]+[a-z]*)/) || [])[1] || ''; }
@@ -14159,7 +14153,7 @@ function openMenu() {
 function openAbout() {
   const checked = (LINKS.checkedAt || '').slice(0, 10);
   // v21: the build version is already in the document title (shell.html
-  // v95); show it here so a player can identify what they are
+  // v96); show it here so a player can identify what they are
   // running. If the placeholder was never substituted, show nothing
   // rather than a made-up version.
   const ver = gameVersion();
